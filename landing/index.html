@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pépite — Ton journal gastronomique personnel</title>
+  <meta name="description" content="Sauvegarde chaque repas. Retrouve chaque pépite. Partage en un lien."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── DESIGN TOKENS ─────────────────────────────────── */
+    :root {
+      --dark:        #0C0906;
+      --dark-2:      #100D0A;
+      --dark-3:      #16120E;
+      --gold:        #D4A853;
+      --gold-hi:     #E8C070;
+      --gold-lo:     rgba(212,168,83,0.08);
+      --gold-mid:    rgba(212,168,83,0.18);
+      --gold-border: rgba(212,168,83,0.22);
+      --surf:        rgba(255,255,255,0.03);
+      --surf-2:      rgba(255,255,255,0.06);
+      --border:      rgba(255,255,255,0.06);
+      --txt:         rgba(255,255,255,0.88);
+      --txt-2:       rgba(255,255,255,0.44);
+      --txt-3:       rgba(255,255,255,0.18);
+      --serif:       'Cormorant Garamond', Georgia, serif;
+      --sans:        'DM Sans', system-ui, sans-serif;
+    }
+
+    /* ── BASE ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body { background: var(--dark); color: var(--txt); font-family: var(--sans); overflow-x: hidden; cursor: none; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+    /* ── GRAIN ─────────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.022;
+    }
+
+    /* ── CURSOR ─────────────────────────────────────────── */
+    #cur { position: fixed; width: 8px; height: 8px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 10000; transform: translate(-50%,-50%); transition: width .2s, height .2s; mix-blend-mode: screen; }
+    #cur-r { position: fixed; width: 32px; height: 32px; border: 1px solid var(--gold-border); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+    @media(max-width:768px){ #cur,#cur-r { display: none; } }
+
+    /* ── NAV ────────────────────────────────────────────── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 52px;
+      transition: padding .4s, background .4s, border-color .4s;
+    }
+    .nav.s { padding: 18px 52px; background: rgba(12,9,6,.93); backdrop-filter: blur(24px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: var(--serif); font-size: 24px; color: var(--gold); letter-spacing: .02em; }
+    .nav-r { display: flex; gap: 10px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 100px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: none; transition: all .25s; }
+    .btn-ghost { border: 1px solid var(--gold-border); color: var(--gold); }
+    .btn-ghost:hover { background: var(--gold-lo); }
+    .btn-solid { background: var(--gold); color: #0C0906; font-weight: 700; }
+    .btn-solid:hover { background: var(--gold-hi); }
+    @media(max-width:768px){ .nav { padding: 20px 24px; } .btn-ghost { display: none; } }
+
+    /* ══════════════════════════════════════════════════════
+       HERO — Asymmetric editorial split
+    ══════════════════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      align-items: center;
+      padding: 120px 52px 80px;
+      gap: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-ambient {
+      position: absolute; width: 800px; height: 800px;
+      background: radial-gradient(ellipse, rgba(212,168,83,0.055) 0%, transparent 65%);
+      right: -100px; top: 50%; transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .hero-line-deco {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(212,168,83,0.15) 30%, rgba(212,168,83,0.15) 70%, transparent);
+      margin-left: 52px;
+    }
+    .hero-l { position: relative; z-index: 2; padding-right: 48px; }
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 9px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase;
+      color: var(--gold-border); margin-bottom: 32px;
+      opacity: 0; transform: translateX(-20px);
+    }
+    .hero-eyebrow span { display: block; width: 32px; height: 1px; background: var(--gold-border); }
+    .hero-h1 {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(52px, 7.5vw, 108px);
+      line-height: .97; letter-spacing: -.01em;
+      color: #fff; margin-bottom: 36px;
+      margin-left: -4px;
+    }
+    .hero-h1 .w { display: inline-block; opacity: 0; transform: translateY(48px); margin-right: .18em; }
+    .hero-h1 .gold { color: var(--gold); }
+    .hero-sub {
+      font-size: 15px; color: var(--txt-2); line-height: 1.85;
+      max-width: 380px; margin-bottom: 52px;
+      opacity: 0; transform: translateY(20px);
+    }
+    .hero-ctas { display: flex; gap: 14px; opacity: 0; transform: translateY(16px); }
+    .hero-r {
+      position: relative; z-index: 2;
+      display: flex; justify-content: center; align-items: center;
+      opacity: 0;
+    }
+    .hero-phone-wrap { position: relative; }
+    .hero-phone-glow {
+      position: absolute; inset: -60px;
+      background: radial-gradient(ellipse, rgba(212,168,83,0.1) 0%, transparent 65%);
+      pointer-events: none; z-index: 0;
+    }
+    @media(max-width:900px){
+      .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+      .hero-l { padding-right: 0; }
+      .hero-sub { max-width: 100%; }
+      .hero-r { margin-top: 56px; justify-content: center; }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PHONE MOCKUP SYSTEM
+    ══════════════════════════════════════════════════════ */
+    .phone {
+      width: 248px; height: 506px;
+      background: #18140F;
+      border-radius: 38px;
+      border: 1.5px solid rgba(255,255,255,0.11);
+      box-shadow: 0 0 0 1px rgba(0,0,0,.9), 0 48px 96px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.07);
+      position: relative; overflow: hidden; flex-shrink: 0;
+    }
+    .phone .notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 72px; height: 20px; background: #18140F; border-radius: 100px; border: 1.5px solid rgba(255,255,255,.07); z-index: 10; }
+    .phone .screen { position: absolute; inset: 0; background: #0C0906; border-radius: 37px; overflow: hidden; }
+    .phone .sb { height: 40px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 18px 5px; font-size: 8px; color: rgba(255,255,255,.4); font-weight: 600; }
+    .phone .bvol { position: absolute; left: -2px; top: 88px; width: 3px; height: 28px; background: rgba(255,255,255,.1); border-radius: 0 2px 2px 0; }
+    .phone .bvol2 { top: 126px; }
+    .phone .bpwr { position: absolute; right: -2px; top: 108px; width: 3px; height: 40px; background: rgba(255,255,255,.1); border-radius: 2px 0 0 2px; }
+
+    /* Screen: Home */
+    .s-home { font-family: var(--sans); }
+    .s-home .hero-img { height: 148px; background: linear-gradient(135deg, #1E1608 0%, #0C0906 100%); position: relative; overflow: hidden; }
+    .s-home .hero-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, #0C0906); }
+    .s-home .hero-img .pattern { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(212,168,83,.04) 0, rgba(212,168,83,.04) 1px, transparent 1px, transparent 10px); }
+    .s-home .mast { text-align: center; padding: 4px 16px 10px; }
+    .s-home .mast-lbl { font-size: 5.5px; letter-spacing: .22em; color: rgba(212,168,83,.38); text-transform: uppercase; }
+    .s-home .mast-t { font-family: var(--serif); font-style: italic; font-size: 16px; color: #fff; }
+    .s-home .stats { display: flex; margin: 0 12px 10px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); border-radius: 10px; }
+    .s-home .stat { flex: 1; text-align: center; padding: 6px 0; border-right: 1px solid rgba(255,255,255,.05); }
+    .s-home .stat:last-child { border: none; }
+    .s-home .sn { font-size: 13px; font-weight: 700; color: var(--gold); line-height: 1; }
+    .s-home .sl { font-size: 5.5px; letter-spacing: .1em; color: rgba(255,255,255,.28); text-transform: uppercase; }
+    .s-home .card { margin: 0 10px 5px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.06); }
+    .s-home .card-img { height: 48px; position: relative; }
+    .s-home .card-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, rgba(12,9,6,.65)); }
+    .s-home .card-body { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; }
+    .s-home .cn { font-size: 9px; font-weight: 600; color: #fff; }
+    .s-home .ct { font-size: 6px; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .08em; }
+    .sm-stars { display: flex; gap: 1px; }
+    .sm-star { width: 5px; height: 5px; background: var(--gold); clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+    .sm-star.off { background: rgba(255,255,255,.1); }
+
+    /* Screen: Collections */
+    .s-coll { padding: 0 10px; font-family: var(--sans); }
+    .s-coll .t { font-family: var(--serif); font-style: italic; font-size: 20px; color: #fff; margin-bottom: 2px; }
+    .s-coll .sub { font-size: 6px; letter-spacing: .18em; color: rgba(255,255,255,.28); text-transform: uppercase; margin-bottom: 10px; }
+    .s-coll .row { display: flex; align-items: center; gap: 7px; height: 48px; border-radius: 10px; overflow: hidden; margin-bottom: 5px; position: relative; border: 1px solid rgba(255,255,255,.06); }
+    .s-coll .row.top { border-color: rgba(212,168,83,.28); }
+    .s-coll .row-bg { position: absolute; inset: 0; }
+    .s-coll .row::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(12,9,6,.88) 35%, transparent); }
+    .s-coll .rk { font-family: var(--serif); font-style: italic; font-size: 20px; color: rgba(212,168,83,.28); position: relative; z-index: 1; padding-left: 10px; min-width: 24px; }
+    .s-coll .rk.g { color: var(--gold); }
+    .s-coll .ri { flex: 1; position: relative; z-index: 1; }
+    .s-coll .rn { font-size: 8px; font-weight: 600; color: #fff; }
+    .s-coll .ra { font-size: 6px; color: rgba(255,255,255,.28); }
+    .s-coll .rs { position: relative; z-index: 1; padding-right: 8px; display: flex; gap: 1px; }
+
+    /* Screen: Search */
+    .s-srch { padding: 0 13px; font-family: var(--sans); }
+    .s-srch .ey { font-size: 6.5px; letter-spacing: .18em; color: var(--gold); text-transform: uppercase; margin-bottom: 2px; }
+    .s-srch .t { font-family: var(--serif); font-style: italic; font-size: 20px; color: #fff; margin-bottom: 14px; }
+    .s-srch .div { display: flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+    .s-srch .dl { flex: 1; height: 1px; background: rgba(212,168,83,.1); }
+    .s-srch .dlb { font-size: 5.5px; letter-spacing: .18em; color: rgba(212,168,83,.32); text-transform: uppercase; }
+    .s-srch .lbl { font-size: 6.5px; letter-spacing: .14em; color: rgba(212,168,83,.42); text-transform: uppercase; margin-bottom: 5px; }
+    .s-srch .field { display: flex; align-items: center; gap: 7px; padding: 10px 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(212,168,83,.28); border-radius: 12px; margin-bottom: 7px; }
+    .s-srch .fi { width: 14px; height: 14px; stroke: var(--gold); fill: none; flex-shrink: 0; }
+    .s-srch .fp { font-size: 8px; color: rgba(255,255,255,.38); }
+    .s-srch .drop { background: #1A1512; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+    .s-srch .dr { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .s-srch .dr:last-child { border: none; }
+    .s-srch .dr.sel { background: rgba(212,168,83,.06); }
+    .s-srch .dpi { width: 18px; height: 18px; background: rgba(212,168,83,.1); border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .s-srch .drn { font-size: 8px; font-weight: 600; color: #fff; }
+    .s-srch .drn.g { color: var(--gold); }
+    .s-srch .dra { font-size: 6.5px; color: rgba(255,255,255,.28); }
+    .s-srch .sel-card { display: flex; align-items: flex-start; gap: 7px; padding: 9px 11px; background: rgba(212,168,83,.05); border: 1px solid rgba(212,168,83,.2); border-radius: 11px; }
+    .s-srch .sci { width: 22px; height: 22px; background: rgba(212,168,83,.12); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .s-srch .scn { font-size: 8.5px; font-weight: 600; color: #fff; }
+    .s-srch .sca { font-size: 6.5px; color: rgba(255,255,255,.32); text-transform: uppercase; letter-spacing: .08em; }
+
+    /* ══════════════════════════════════════════════════════
+       SECTION COMMONS
+    ══════════════════════════════════════════════════════ */
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 52px; }
+    @media(max-width:768px){ .wrap { padding: 0 24px; } }
+    .sec-tag { font-size: 8.5px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--gold-border); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+    .sec-tag::before { content: ''; display: block; width: 20px; height: 1px; background: currentColor; }
+    .divider { width: 0; height: 1px; background: linear-gradient(to right, var(--gold-border), transparent); }
+    .divider.v { width: 60%; }
+
+    /* ══════════════════════════════════════════════════════
+       PROBLEM — Asymmetric 2-col pull quote
+    ══════════════════════════════════════════════════════ */
+    .problem { padding: 140px 0; }
+    .problem-inner {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 80px; align-items: end;
+    }
+    @media(max-width:900px){ .problem-inner { grid-template-columns: 1fr; gap: 40px; } }
+    .problem-q {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(44px, 7vw, 88px);
+      color: var(--gold); line-height: 1.02;
+      opacity: 0; transform: translateX(-30px);
+    }
+    .problem-r { padding-bottom: 8px; }
+    .problem-body {
+      font-size: 15px; color: var(--txt-2); line-height: 1.9; margin-bottom: 28px;
+      opacity: 0; transform: translateY(24px);
+    }
+    .problem-body strong { color: var(--txt); font-weight: 500; }
+    .problem-note {
+      font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--txt-3);
+      opacity: 0;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       SHOWCASE — 3 phones dynamic arrangement
+    ══════════════════════════════════════════════════════ */
+    .showcase { padding: 100px 0 140px; position: relative; overflow: hidden; }
+    .showcase-ambient {
+      position: absolute; width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(212,168,83,0.055) 0%, transparent 70%);
+      left: 50%; top: 50%; transform: translate(-50%,-50%); pointer-events: none;
+    }
+    .showcase-header { margin-bottom: 80px; opacity: 0; transform: translateY(24px); }
+    .showcase-title { font-family: var(--serif); font-style: italic; font-size: clamp(36px, 5vw, 60px); color: #fff; line-height: 1.1; }
+    .showcase-title em { color: var(--gold); font-style: italic; }
+    .phones-stage {
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: 0; position: relative; padding: 40px 0;
+      perspective: 1200px;
+    }
+    .p-wrap { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .p-wrap.p-left { opacity: 0; transform: translateX(-40px) rotate(-2deg); }
+    .p-wrap.p-left .phone { transform: perspective(900px) rotateY(12deg) rotateX(3deg) rotate(-2deg); margin-right: -30px; }
+    .p-wrap.p-center { opacity: 0; transform: translateY(30px); z-index: 10; }
+    .p-wrap.p-center .phone {
+      transform: perspective(900px) rotateX(2deg) scale(1.08);
+      box-shadow: 0 0 0 1px rgba(212,168,83,.25), 0 64px 128px rgba(0,0,0,.75), 0 0 80px rgba(212,168,83,.07);
+    }
+    .p-wrap.p-right { opacity: 0; transform: translateX(40px) rotate(2deg); }
+    .p-wrap.p-right .phone { transform: perspective(900px) rotateY(-12deg) rotateX(3deg) rotate(2deg); margin-left: -30px; }
+    .p-cap { text-align: center; }
+    .p-cap-t { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .p-cap-s { font-size: 11px; color: var(--txt-2); }
+    @media(max-width:768px){
+      .phones-stage { flex-direction: column; align-items: center; gap: 40px; }
+      .p-wrap.p-left, .p-wrap.p-right { display: none; }
+      .p-wrap.p-left .phone, .p-wrap.p-right .phone, .p-wrap.p-center .phone { transform: none; margin: 0; }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       FEATURES — Asymmetric bento
+    ══════════════════════════════════════════════════════ */
+    .features { padding: 100px 0 140px; }
+    .features-header { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: end; margin-bottom: 64px; }
+    @media(max-width:768px){ .features-header { grid-template-columns: 1fr; gap: 24px; } }
+    .features-h { font-family: var(--serif); font-style: italic; font-size: clamp(36px, 5vw, 58px); color: #fff; line-height: 1.1; opacity: 0; transform: translateX(-24px); }
+    .features-h em { color: var(--gold); }
+    .features-desc { font-size: 14px; color: var(--txt-2); line-height: 1.85; opacity: 0; transform: translateY(20px); align-self: end; }
+    .bento { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
+    @media(max-width:768px){ .bento { grid-template-columns: 1fr; } }
+    .b-card {
+      background: var(--surf); border: 1px solid var(--border); border-radius: 26px;
+      padding: 40px; position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(36px);
+      transition: border-color .3s, transform .35s cubic-bezier(.16,1,.3,1);
+      cursor: none;
+    }
+    .b-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top left, rgba(212,168,83,.045), transparent 55%); pointer-events: none; }
+    .b-card:hover { border-color: var(--gold-border); transform: translateY(-5px); }
+    .b-card:hover .b-icon { transform: scale(1.1) rotate(-3deg); }
+    .b-icon { width: 48px; height: 48px; background: var(--gold-lo); border: 1px solid var(--gold-border); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; transition: transform .3s; }
+    .b-icon svg { width: 20px; height: 20px; stroke: var(--gold); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .b-t { font-size: 18px; font-weight: 600; color: #fff; margin-bottom: 10px; letter-spacing: -.01em; }
+    .b-d { font-size: 13px; color: var(--txt-2); line-height: 1.72; }
+    .b-ghost { position: absolute; bottom: -16px; right: 14px; font-family: var(--serif); font-style: italic; font-size: 88px; color: rgba(212,168,83,.035); line-height: 1; user-select: none; }
+
+    /* ══════════════════════════════════════════════════════
+       HOW — 3-step horizontal
+    ══════════════════════════════════════════════════════ */
+    .how { padding: 120px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--dark-2); }
+    .how-header { margin-bottom: 88px; opacity: 0; transform: translateY(20px); }
+    .how-title { font-family: var(--serif); font-style: italic; font-size: clamp(34px, 5vw, 56px); color: #fff; }
+    .how-title em { color: var(--gold); }
+    .steps { display: grid; grid-template-columns: 1fr 60px 1fr 60px 1fr; gap: 0; align-items: start; }
+    @media(max-width:768px){ .steps { grid-template-columns: 1fr; } .s-conn { display: none; } }
+    .s-step { opacity: 0; transform: translateY(28px); }
+    .s-num { font-family: var(--serif); font-style: italic; font-size: 80px; color: rgba(212,168,83,.07); line-height: 1; margin-bottom: -18px; }
+    .s-icon { width: 50px; height: 50px; background: var(--gold-lo); border: 1px solid var(--gold-border); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .s-icon svg { width: 22px; height: 22px; stroke: var(--gold); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .s-tag { font-size: 9px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+    .s-t { font-size: 19px; font-weight: 600; color: #fff; margin-bottom: 10px; }
+    .s-d { font-size: 13px; color: var(--txt-2); line-height: 1.72; }
+    .s-conn { display: flex; align-items: center; justify-content: center; padding-top: 72px; opacity: 0; }
+    .s-arr { width: 24px; height: 24px; stroke: rgba(212,168,83,.25); fill: none; stroke-width: 1.5; stroke-linecap: round; }
+
+    /* ══════════════════════════════════════════════════════
+       POSITIONING — Full-width bold statement
+    ══════════════════════════════════════════════════════ */
+    .pos { padding: 140px 0; }
+    .pos-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    @media(max-width:900px){ .pos-inner { grid-template-columns: 1fr; gap: 40px; } }
+    .pos-h { font-family: var(--serif); font-style: italic; font-size: clamp(40px, 6vw, 80px); color: #fff; line-height: 1.05; opacity: 0; transform: translateX(-28px); }
+    .pos-h em { color: var(--gold); }
+    .pos-r { opacity: 0; transform: translateX(28px); }
+    .pos-body { font-size: 15px; color: var(--txt-2); line-height: 1.9; margin-bottom: 36px; }
+    .pos-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { padding: 9px 18px; border: 1px solid var(--gold-border); border-radius: 100px; font-size: 11px; color: var(--gold); letter-spacing: .06em; background: var(--gold-lo); }
+
+    /* ══════════════════════════════════════════════════════
+       TESTIMONIAL — Full-bleed oversized quote
+    ══════════════════════════════════════════════════════ */
+    .test { padding: 160px 0; background: var(--dark-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: center; overflow: hidden; }
+    .test-stars { display: flex; gap: 5px; justify-content: center; margin-bottom: 32px; opacity: 0; }
+    .ts { color: var(--gold); font-size: 18px; }
+    .test-q {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(32px, 5.5vw, 72px);
+      color: var(--gold); line-height: 1.2;
+      max-width: 900px; margin: 0 auto 32px;
+      opacity: 0; transform: translateY(32px);
+    }
+    .test-a { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--txt-3); opacity: 0; }
+
+    /* ══════════════════════════════════════════════════════
+       DOWNLOAD
+    ══════════════════════════════════════════════════════ */
+    .dl-sec { padding: 140px 0; }
+    .dl-box {
+      max-width: 700px; margin: 0 auto;
+      padding: 80px 60px; text-align: center;
+      border: 1px solid var(--gold-border); border-radius: 36px;
+      background: linear-gradient(135deg, rgba(212,168,83,.055), rgba(12,9,6,.7));
+      position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(36px);
+    }
+    .dl-box::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 55%; height: 1px; background: linear-gradient(to right, transparent, var(--gold-mid), transparent); }
+    @media(max-width:768px){ .dl-box { padding: 52px 28px; } }
+    .dl-gem { margin: 0 auto 28px; width: 44px; height: 44px; filter: drop-shadow(0 0 18px rgba(212,168,83,.5)); }
+    .dl-t { font-family: var(--serif); font-style: italic; font-size: clamp(28px, 4vw, 48px); color: #fff; margin-bottom: 14px; }
+    .dl-sub { font-size: 12px; color: var(--txt-2); letter-spacing: .06em; margin-bottom: 44px; }
+    .dl-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .st-btn { display: flex; align-items: center; gap: 12px; padding: 15px 26px; border-radius: 14px; cursor: none; transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s; }
+    .st-btn:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+    .st-apple { background: #fff; color: #0C0906; }
+    .st-android { background: var(--gold); color: #0C0906; }
+    .st-lbl { font-size: 8.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+    .st-name { font-size: 15px; font-weight: 700; }
+    .dl-note { margin-top: 28px; font-size: 10.5px; color: var(--txt-3); letter-spacing: .06em; }
+    .dl-note span { margin: 0 6px; }
+
+    /* ══════════════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════════════ */
+    footer { border-top: 1px solid var(--border); padding: 36px 52px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .f-logo { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--gold); }
+    .f-copy { font-size: 10.5px; color: var(--txt-3); letter-spacing: .05em; }
+    .f-links { display: flex; gap: 22px; font-size: 10.5px; color: var(--txt-3); }
+    .f-links a:hover { color: var(--gold); }
+    @media(max-width:768px){ footer { flex-direction: column; text-align: center; padding: 32px 24px; } }
+
+    /* ── UTILITIES ─────────────────────────────────────── */
+    .mag { display: inline-flex; }
+  </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav" role="navigation" aria-label="Navigation principale">
+  <div class="nav-logo" aria-label="Pépite">Pépite</div>
+  <div class="nav-r">
+    <a href="#dl" class="btn btn-ghost">App Store</a>
+    <a href="#dl" class="btn btn-solid">Télécharger</a>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero" aria-label="Héro">
+  <div class="hero-ambient" aria-hidden="true"></div>
+  <div class="hero-line-deco" aria-hidden="true"></div>
+
+  <div class="hero-l">
+    <p class="hero-eyebrow" aria-label="Journal gastronomique personnel">
+      <span aria-hidden="true"></span>Journal gastronomique personnel
+    </p>
+    <h1 class="hero-h1">
+      <span class="w">Tes</span>
+      <span class="w gold">meilleures</span>
+      <span class="w">tables,</span><br>
+      <span class="w">enfin</span>
+      <span class="w">quelque</span>
+      <span class="w gold">part</span>
+    </h1>
+    <p class="hero-sub">Sauvegarde chaque repas. Retrouve chaque pépite. Partage en un lien.</p>
+    <div class="hero-ctas">
+      <a href="#dl" class="btn btn-solid mag" aria-label="Télécharger sur iOS">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        iOS
+      </a>
+      <a href="#dl" class="btn btn-ghost mag" aria-label="Disponible sur Android">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zm11.5-10C16.67 8 16 8.67 16 9.5v7c0 .83.67 1.5 1.5 1.5S19 17.33 19 16.5v-7c0-.83-.67-1.5-1.5-1.5zm-13 0C3.67 8 3 8.67 3 9.5v7c0 .83.67 1.5 1.5 1.5S6 17.33 6 16.5v-7C6 8.67 5.33 8 4.5 8z"/></svg>
+        Android
+      </a>
+    </div>
+  </div>
+
+  <!-- Hero Phone: HomeView -->
+  <div class="hero-r" id="heroPhone">
+    <div class="hero-phone-wrap">
+      <div class="hero-phone-glow" aria-hidden="true"></div>
+      <div class="phone" role="img" aria-label="Capture d'écran de l'application Pépite">
+        <div class="notch" aria-hidden="true"></div>
+        <div class="bvol" aria-hidden="true"></div>
+        <div class="bvol bvol2" aria-hidden="true"></div>
+        <div class="bpwr" aria-hidden="true"></div>
+        <div class="screen">
+          <div class="sb"><span>11:40</span><span>▲▲▲ ◼</span></div>
+          <div class="s-home">
+            <div class="hero-img"><div class="pattern"></div></div>
+            <div class="mast"><div class="mast-lbl">— Le Carnet —</div><div class="mast-t">Pépite</div></div>
+            <div class="stats">
+              <div class="stat"><div class="sn">12</div><div class="sl">Restos</div></div>
+              <div class="stat"><div class="sn">5</div><div class="sl">Cuisines</div></div>
+              <div class="stat"><div class="sn">18</div><div class="sl">Visites</div></div>
+            </div>
+            <div class="card">
+              <div class="card-img" style="background:linear-gradient(135deg,#2A1F0E,#1A1208)"></div>
+              <div class="card-body"><div><div class="cn">Le Comptoir du Relais</div><div class="ct">Bistrot · Paris 6e</div></div><div class="sm-stars"><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-img" style="background:linear-gradient(135deg,#0E1A2A,#081018)"></div>
+              <div class="card-body"><div><div class="cn">Sushi Yoshida</div><div class="ct">Japonais · Paris 8e</div></div><div class="sm-stars"><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star off"></div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-img" style="background:linear-gradient(135deg,#1A0E2A,#120818)"></div>
+              <div class="card-body"><div><div class="cn">Septime</div><div class="ct">Bistronomique · Paris 11e</div></div><div class="sm-stars"><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star off"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PROBLEM ═══════════════ -->
+<section class="problem" aria-label="Le problème">
+  <div class="wrap">
+    <div class="problem-inner">
+      <div>
+        <div class="sec-tag">Le vrai problème</div>
+        <blockquote class="problem-q" id="pq">"Tu connais un bon japonais ?"</blockquote>
+      </div>
+      <div class="problem-r">
+        <p class="problem-body" id="pb">Cette question mérite une vraie réponse. Pas une recherche Instagram. Pas tes étoiles Google Maps. <strong>Pépite, c'est ton référentiel personnel</strong> — chaque resto visité, chaque coup de cœur, retrouvé en 3 secondes.</p>
+        <p class="problem-note" id="pn">Privé par défaut · Partageable quand tu veux</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SHOWCASE ═══════════════ -->
+<section class="showcase" aria-label="Aperçu de l'application">
+  <div class="showcase-ambient" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="showcase-header" id="shH">
+      <div class="sec-tag">L'application</div>
+      <h2 class="showcase-title">Conçu pour les passionnés<br><em>de bonne table</em></h2>
+    </div>
+    <div class="phones-stage" role="list">
+
+      <!-- Phone 1: Detail -->
+      <div class="p-wrap p-left" id="ph1" role="listitem">
+        <div class="phone" role="img" aria-label="Écran journal de visite">
+          <div class="notch" aria-hidden="true"></div>
+          <div class="bvol" aria-hidden="true"></div><div class="bvol bvol2" aria-hidden="true"></div><div class="bpwr" aria-hidden="true"></div>
+          <div class="screen">
+            <div class="sb"><span>11:40</span><span>▲▲▲ ◼</span></div>
+            <div style="height:130px;background:linear-gradient(135deg,#2A1F0E,#1A1208,#0C0906);position:relative;overflow:hidden;">
+              <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(212,168,83,.04) 0,rgba(212,168,83,.04) 1px,transparent 1px,transparent 10px)"></div>
+              <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,#0C0906)"></div>
+            </div>
+            <div style="padding:0 14px">
+              <div style="font-size:6px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:2px">Gastronomique</div>
+              <div style="font-family:var(--serif);font-style:italic;font-size:19px;color:#fff;line-height:1.1;margin-bottom:2px">Le Comptoir<br>du Relais</div>
+              <div style="font-size:6.5px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px">9 Carrefour de l'Odéon · Paris</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px;border:1px solid rgba(212,168,83,.22);border-radius:9px;margin-bottom:10px;background:rgba(212,168,83,.04)">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span style="font-size:7.5px;font-weight:700;letter-spacing:.1em;color:var(--gold);text-transform:uppercase">Nouvelle visite</span>
+              </div>
+              <div style="display:flex;gap:7px;margin-bottom:7px">
+                <div style="display:flex;flex-direction:column;align-items:center;padding-top:2px">
+                  <div style="width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0"></div>
+                  <div style="width:1px;flex:1;background:rgba(255,255,255,.06);margin-top:3px"></div>
+                </div>
+                <div style="flex:1">
+                  <div style="font-size:6.5px;color:rgba(255,255,255,.28);letter-spacing:.08em;margin-bottom:2px">JANV. 2026 · IL Y A 3 MOIS</div>
+                  <div style="font-size:8px;font-weight:600;color:rgba(255,255,255,.65);font-style:italic;margin-bottom:4px">2ème visite</div>
+                  <div style="display:flex;gap:3px;margin-bottom:3px">
+                    <div style="width:34px;height:24px;border-radius:5px;background:linear-gradient(135deg,#3A2A10,#2A1808)"></div>
+                    <div style="width:34px;height:24px;border-radius:5px;background:linear-gradient(135deg,#1A2A3A,#0A1828)"></div>
+                  </div>
+                  <div style="display:flex;gap:3px;flex-wrap:wrap">
+                    <div style="font-size:6px;padding:2px 6px;background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.2);border-radius:100px;color:rgba(255,255,255,.6)">❤️ Confit de canard</div>
+                    <div style="font-size:6px;padding:2px 6px;background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.2);border-radius:100px;color:rgba(255,255,255,.6)">🔥 Crème brûlée</div>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;gap:7px">
+                <div style="display:flex;flex-direction:column;align-items:center;padding-top:2px">
+                  <div style="width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2);flex-shrink:0"></div>
+                </div>
+                <div style="flex:1">
+                  <div style="font-size:6.5px;color:rgba(255,255,255,.28);letter-spacing:.08em;margin-bottom:2px">SEPT. 2025 · IL Y A 7 MOIS</div>
+                  <div style="font-size:8px;font-weight:600;color:rgba(255,255,255,.45);font-style:italic">1ère visite</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-cap"><div class="p-cap-t">Journal de visite</div><div class="p-cap-s">Timeline, photos, plats</div></div>
+      </div>
+
+      <!-- Phone 2: Collections (center) -->
+      <div class="p-wrap p-center" id="ph2" role="listitem">
+        <div class="phone" role="img" aria-label="Écran collections et palmarès">
+          <div class="notch" aria-hidden="true"></div>
+          <div class="bvol" aria-hidden="true"></div><div class="bvol bvol2" aria-hidden="true"></div><div class="bpwr" aria-hidden="true"></div>
+          <div class="screen">
+            <div class="sb"><span>11:40</span><span>▲▲▲ ◼</span></div>
+            <div class="s-coll">
+              <div class="t">Collections</div>
+              <div class="sub">Ton palmarès</div>
+              <div class="row top">
+                <div class="row-bg" style="background:linear-gradient(to right,#2A1F0E,#1A1208)"></div>
+                <div class="rk g">1</div>
+                <div class="ri"><div class="rn">Le Comptoir du Relais</div><div class="ra">Paris 6e · Bistrot</div></div>
+                <div class="rs"><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div></div>
+              </div>
+              <div class="row">
+                <div class="row-bg" style="background:linear-gradient(to right,#0E1A2A,#081018)"></div>
+                <div class="rk">2</div>
+                <div class="ri"><div class="rn">Sushi Yoshida</div><div class="ra">Paris 8e · Japonais</div></div>
+                <div class="rs"><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star off"></div></div>
+              </div>
+              <div class="row">
+                <div class="row-bg" style="background:linear-gradient(to right,#1A0E2A,#120818)"></div>
+                <div class="rk">3</div>
+                <div class="ri"><div class="rn">Septime</div><div class="ra">Paris 11e · Bistro</div></div>
+                <div class="rs"><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star off"></div></div>
+              </div>
+              <div class="row">
+                <div class="row-bg" style="background:linear-gradient(to right,#0E2A1A,#081808)"></div>
+                <div class="rk">4</div>
+                <div class="ri"><div class="rn">Frenchie</div><div class="ra">Paris 2e · Moderne</div></div>
+                <div class="rs"><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star off"></div><div class="sm-star off"></div></div>
+              </div>
+              <div class="row">
+                <div class="row-bg" style="background:linear-gradient(to right,#2A1A0E,#181008)"></div>
+                <div class="rk">5</div>
+                <div class="ri"><div class="rn">Chez L'Ami Jean</div><div class="ra">Paris 7e · Basque</div></div>
+                <div class="rs"><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star"></div><div class="sm-star off"></div><div class="sm-star off"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-cap"><div class="p-cap-t">Ton palmarès</div><div class="p-cap-s">Classe tes meilleures tables</div></div>
+      </div>
+
+      <!-- Phone 3: Search -->
+      <div class="p-wrap p-right" id="ph3" role="listitem">
+        <div class="phone" role="img" aria-label="Écran recherche restaurant">
+          <div class="notch" aria-hidden="true"></div>
+          <div class="bvol" aria-hidden="true"></div><div class="bvol bvol2" aria-hidden="true"></div><div class="bpwr" aria-hidden="true"></div>
+          <div class="screen">
+            <div class="sb"><span>11:40</span><span>▲▲▲ ◼</span></div>
+            <div class="s-srch">
+              <div class="ey">💎 Nouveau trésor</div>
+              <div class="t">Archivage</div>
+              <div class="div"><div class="dl"></div><div class="dlb">Le lieu</div><div class="dl"></div></div>
+              <div class="lbl">Rechercher le restaurant</div>
+              <div class="field">
+                <svg class="fi" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <div class="fp">Sushi Yoshida, Le Comptoir...</div>
+              </div>
+              <div class="drop">
+                <div class="dr"><div class="dpi"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="rgba(212,168,83,.6)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="drn">Septime</div><div class="dra">80 Rue de Charonne · Paris 11e</div></div></div>
+                <div class="dr sel"><div class="dpi"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="rgba(212,168,83,.9)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="drn g">Sushi Yoshida</div><div class="dra">Place de Clichy · Paris 17e</div></div></div>
+                <div class="dr"><div class="dpi"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="rgba(212,168,83,.6)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="drn">Frenchie</div><div class="dra">5 Rue du Nil · Paris 2e</div></div></div>
+              </div>
+              <div class="sel-card">
+                <div class="sci"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                <div><div class="scn">Sushi Yoshida</div><div class="sca">Place de Clichy · Paris 17e</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-cap"><div class="p-cap-t">Recherche Maps</div><div class="p-cap-s">Fiche complète en 2 taps</div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FEATURES ═══════════════ -->
+<section class="features" aria-label="Fonctionnalités">
+  <div class="wrap">
+    <div class="features-header">
+      <h2 class="features-h" id="fh">Tout ce dont tu as<br>besoin, <em>rien de superflu</em></h2>
+      <p class="features-desc" id="fd">Quatre fonctionnalités pensées pour les passionnés de bonne table. Simples, puissantes, sans distraction.</p>
+    </div>
+    <div class="bento">
+      <div class="b-card" id="bc1">
+        <div class="b-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div>
+        <h3 class="b-t">Journal de visite</h3>
+        <p class="b-d">Photos, étoiles, plats mémorables. Chaque repas devient un souvenir que tu retrouves en un instant.</p>
+        <div class="b-ghost" aria-hidden="true">01</div>
+      </div>
+      <div class="b-card" id="bc2">
+        <div class="b-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <h3 class="b-t">Recherche Google Maps</h3>
+        <p class="b-d">Trouve n'importe quel restaurant. Sauvegarde en 2 taps avec la fiche complète pré-remplie.</p>
+        <div class="b-ghost" aria-hidden="true">02</div>
+      </div>
+      <div class="b-card" id="bc3">
+        <div class="b-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3 class="b-t">Collections thématiques</h3>
+        <p class="b-d">"Mes italiens de Paris", "Dîners romantiques". Classe tes pépites librement, sans contrainte.</p>
+        <div class="b-ghost" aria-hidden="true">03</div>
+      </div>
+      <div class="b-card" id="bc4">
+        <div class="b-icon"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
+        <h3 class="b-t">Partage en un lien</h3>
+        <p class="b-d">Génère un lien de ta sélection. Tes amis voient ta liste joliment présentée, sans télécharger l'app.</p>
+        <div class="b-ghost" aria-hidden="true">04</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ HOW ═══════════════ -->
+<section class="how" aria-label="Comment ça marche">
+  <div class="wrap">
+    <div class="how-header" id="hh">
+      <div class="sec-tag">Comment ça marche</div>
+      <h2 class="how-title">Simple comme un repas <em>mémorable</em></h2>
+    </div>
+    <div class="steps">
+      <div class="s-step" id="ss1">
+        <div class="s-num" aria-hidden="true">1</div>
+        <div class="s-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <p class="s-tag">Cherche</p>
+        <h3 class="s-t">Trouve le restaurant</h3>
+        <p class="s-d">Tape le nom, Google Maps remplit la fiche complète automatiquement.</p>
+      </div>
+      <div class="s-conn" id="sc1" aria-hidden="true">
+        <svg class="s-arr" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+      </div>
+      <div class="s-step" id="ss2">
+        <div class="s-num" aria-hidden="true">2</div>
+        <div class="s-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <p class="s-tag">Note</p>
+        <h3 class="s-t">Archive ta visite</h3>
+        <p class="s-d">Étoiles, photos, plats. En 30 secondes, le souvenir est préservé.</p>
+      </div>
+      <div class="s-conn" id="sc2" aria-hidden="true">
+        <svg class="s-arr" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+      </div>
+      <div class="s-step" id="ss3">
+        <div class="s-num" aria-hidden="true">3</div>
+        <div class="s-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <p class="s-tag">Retrouve</p>
+        <h3 class="s-t">Réponse en 3 secondes</h3>
+        <p class="s-d">Filtre, partage, ne perds plus jamais une pépite.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ POSITIONING ═══════════════ -->
+<section class="pos" aria-label="Notre positionnement">
+  <div class="wrap">
+    <div class="pos-inner">
+      <h2 class="pos-h" id="ph">Pas des avis<br>d'inconnus.<br><em>Ton propre jugement.</em></h2>
+      <div class="pos-r" id="pr">
+        <p class="pos-body">TripAdvisor, c'est la foule. Pépite, c'est toi. Tes goûts, tes souvenirs, tes recommandations. Privé par défaut, partageable quand tu veux.</p>
+        <div class="pos-pills">
+          <span class="pill">Privé par défaut</span>
+          <span class="pill">Sans algorithme</span>
+          <span class="pill">Données locales</span>
+          <span class="pill">Zéro publicité</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ TESTIMONIAL ═══════════════ -->
+<section class="test" aria-label="Témoignage">
+  <div class="wrap">
+    <div class="test-stars" id="ts" aria-label="5 étoiles">
+      <span class="ts" aria-hidden="true">★</span><span class="ts" aria-hidden="true">★</span><span class="ts" aria-hidden="true">★</span><span class="ts" aria-hidden="true">★</span><span class="ts" aria-hidden="true">★</span>
+    </div>
+    <blockquote class="test-q" id="tq">"J'ai enfin une réponse quand mes amis me demandent où manger."</blockquote>
+    <p class="test-a" id="ta">— Sophie & Thomas, Paris</p>
+  </div>
+</section>
+
+<!-- ═══════════════ DOWNLOAD ═══════════════ -->
+<section class="dl-sec" id="dl" aria-label="Télécharger l'application">
+  <div class="wrap">
+    <div class="dl-box" id="dlb">
+      <svg class="dl-gem" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <polygon points="22,3 37,15 37,29 22,41 7,29 7,15" fill="rgba(212,168,83,.1)" stroke="rgba(212,168,83,.55)" stroke-width=".5"/>
+        <polygon points="22,3 37,15 22,18" fill="rgba(212,168,83,.3)"/>
+        <polygon points="22,3 7,15 22,18" fill="rgba(212,168,83,.22)"/>
+        <polygon points="37,29 22,41 22,18" fill="rgba(212,168,83,.24)"/>
+        <polygon points="7,29 22,41 22,18" fill="rgba(212,168,83,.2)"/>
+      </svg>
+      <h2 class="dl-t">Commence ton carnet<br>dès aujourd'hui</h2>
+      <p class="dl-sub">Gratuit · Sans compte · Tes données restent sur ton téléphone</p>
+      <div class="dl-btns">
+        <a href="#" class="st-btn st-apple mag" aria-label="Télécharger sur App Store">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#0C0906" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          <div><div class="st-lbl">Télécharger sur</div><div class="st-name">App Store</div></div>
+        </a>
+        <a href="#" class="st-btn st-android mag" aria-label="Télécharger sur Google Play">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#0C0906" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zm11.5-10C16.67 8 16 8.67 16 9.5v7c0 .83.67 1.5 1.5 1.5S19 17.33 19 16.5v-7c0-.83-.67-1.5-1.5-1.5zm-13 0C3.67 8 3 8.67 3 9.5v7c0 .83.67 1.5 1.5 1.5S6 17.33 6 16.5v-7C6 8.67 5.33 8 4.5 8z"/></svg>
+          <div><div class="st-lbl">Disponible sur</div><div class="st-name">Google Play</div></div>
+        </a>
+      </div>
+      <p class="dl-note"><span>🔒 Données locales</span><span>·</span><span>⭐ Gratuit</span><span>·</span><span>📱 iOS & Android</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer role="contentinfo">
+  <div class="f-logo" aria-label="Pépite">Pépite</div>
+  <p class="f-copy">© 2026 Pépite — Journal gastronomique personnel</p>
+  <nav class="f-links" aria-label="Liens footer">
+    <a href="#">Confidentialité</a>
+    <a href="#">Contact</a>
+  </nav>
+</footer>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── CURSOR ───────────────────────────────── */
+if (window.innerWidth > 768) {
+  const cur = document.getElementById('cur');
+  const ring = document.getElementById('cur-r');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  gsap.ticker.add(() => {
+    rx+=(mx-rx)*.16; ry+=(my-ry)*.16;
+    gsap.set(cur,{x:mx,y:my}); gsap.set(ring,{x:rx,y:ry});
+  });
+  document.querySelectorAll('a, .b-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { gsap.to(cur,{width:18,height:18,duration:.25}); gsap.to(ring,{width:52,height:52,borderColor:'rgba(212,168,83,.55)',duration:.25}); });
+    el.addEventListener('mouseleave', () => { gsap.to(cur,{width:8,height:8,duration:.25}); gsap.to(ring,{width:32,height:32,borderColor:'rgba(212,168,83,.22)',duration:.25}); });
+  });
+}
+
+/* ── NAV ──────────────────────────────────── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('s', scrollY > 50), {passive: true});
+
+/* ── PAGE LOAD ────────────────────────────── */
+const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+tl.from(nav, { opacity:0, y:-20, duration:.8 })
+  .to('.hero-eyebrow', { opacity:1, x:0, duration:.7 }, .4)
+  .to('.w', { opacity:1, y:0, duration:.75, stagger:.07 }, .55)
+  .to('.hero-sub', { opacity:1, y:0, duration:.7 }, 1.1)
+  .to('.hero-ctas', { opacity:1, y:0, duration:.6 }, 1.3)
+  .to('#heroPhone', { opacity:1, duration:1, ease:'power2.out' }, .5);
+
+/* ── HERO PHONE FLOAT ─────────────────────── */
+gsap.to('.hero-phone-wrap .phone', { y:-14, duration:4, ease:'sine.inOut', yoyo:true, repeat:-1, delay:1.5 });
+
+/* ── SCROLL HELPER ────────────────────────── */
+function sr(el, extra={}) {
+  gsap.to(el, { opacity:1, y:0, x:0, duration:.9, ease:'power3.out', ...extra,
+    scrollTrigger: { trigger: el, start: 'top 82%' } });
+}
+
+/* ── PROBLEM ──────────────────────────────── */
+sr('#pq', { x:0, duration:1 });
+sr('#pb', { delay:.18 });
+sr('#pn', { delay:.35 });
+
+/* ── SHOWCASE ─────────────────────────────── */
+sr('#shH');
+gsap.to('#ph1', { opacity:1, x:0, rotate:0, duration:.9, ease:'power3.out', scrollTrigger: { trigger:'#ph1', start:'top 84%' } });
+gsap.to('#ph2', { opacity:1, y:0, duration:1, delay:.12, ease:'power3.out', scrollTrigger: { trigger:'#ph2', start:'top 84%' } });
+gsap.to('#ph3', { opacity:1, x:0, rotate:0, duration:.9, delay:.22, ease:'power3.out', scrollTrigger: { trigger:'#ph3', start:'top 84%' } });
+
+/* ── FEATURES ─────────────────────────────── */
+sr('#fh', { x:0 });
+sr('#fd', { delay:.15 });
+['bc1','bc2','bc3','bc4'].forEach((id,i) => sr(`#${id}`, { delay: i*.1 }));
+
+/* ── HOW ──────────────────────────────────── */
+sr('#hh');
+['ss1','sc1','ss2','sc2','ss3'].forEach((id,i) => sr(`#${id}`, { delay: i*.12 }));
+
+/* ── POSITIONING ──────────────────────────── */
+sr('#ph', { x:0 });
+sr('#pr', { x:0, delay:.15 });
+
+/* ── TESTIMONIAL ──────────────────────────── */
+sr('#ts', { delay:0 });
+sr('#tq', { delay:.18 });
+sr('#ta', { delay:.4 });
+
+/* ── DOWNLOAD ─────────────────────────────── */
+sr('#dlb');
+gsap.to('.st-btn.st-apple', {
+  boxShadow: '0 0 28px rgba(255,255,255,.18)',
+  duration: 2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2.5
+});
+
+/* ── MAGNETIC BUTTONS ─────────────────────── */
+document.querySelectorAll('.mag').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width/2) * .3;
+    const y = (e.clientY - r.top - r.height/2) * .3;
+    gsap.to(btn, { x, y, duration:.4, ease:'power2.out' });
+  });
+  btn.addEventListener('mouseleave', () => gsap.to(btn, { x:0, y:0, duration:.6, ease:'elastic.out(1,.4)' }));
+});
+
+/* ── BENTO SPOTLIGHT ──────────────────────── */
+document.querySelectorAll('.b-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.background = `radial-gradient(circle at ${e.clientX-r.left}px ${e.clientY-r.top}px, rgba(212,168,83,.065), rgba(255,255,255,.02) 55%)`;
+  });
+  card.addEventListener('mouseleave', () => card.style.background = '');
+});
+</script>
+</body>
+</html>

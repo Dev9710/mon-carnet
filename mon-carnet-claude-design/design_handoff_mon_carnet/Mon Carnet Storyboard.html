@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Carnet — Storyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: 'DM Sans', sans-serif; }
+</style>
+
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="80" fill="#0C0906"/>
+  <rect x="8" y="8" width="24" height="64" rx="4" fill="#1a140a" stroke="#D4A853" stroke-width="0.6"/>
+  <rect x="36" y="8" width="24" height="64" rx="4" fill="#1a140a" stroke="#D4A853" stroke-width="0.3" opacity="0.7"/>
+  <rect x="64" y="8" width="24" height="64" rx="4" fill="#1a140a" stroke="#D4A853" stroke-width="0.3" opacity="0.5"/>
+  <rect x="92" y="8" width="20" height="64" rx="4" fill="#1a140a" stroke="#D4A853" stroke-width="0.3" opacity="0.4"/>
+  <text x="20" y="44" text-anchor="middle" font-size="6" fill="#D4A853" opacity="0.8">MC</text>
+</svg>
+</template>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+
+const { useState } = React;
+
+// ── Design tokens ─────────────────────────────────────────────────
+const G = '#D4A853'; // gold
+const BG = '#0C0906'; // main bg
+const SURF = 'rgba(255,248,230,0.042)'; // card surface
+const BRD = 'rgba(212,168,83,0.15)'; // gold border
+const BRD2 = 'rgba(255,255,255,0.07)'; // subtle border
+const CG = "'Cormorant Garamond', Georgia, serif";
+const DS = "'DM Sans', sans-serif";
+const DIM = 'rgba(255,255,255,0.3)';
+const DIM2 = 'rgba(255,255,255,0.15)';
+
+// ── Helpers ───────────────────────────────────────────────────────
+const Stars = ({ n = 5, size = 10 }) =>
+<div style={{ display: 'flex', gap: 2 }}>
+    {[1, 2, 3, 4, 5].map((i) =>
+  <svg key={i} width={size} height={size} viewBox="0 0 10 10">
+        <polygon points="5,1 6.2,3.8 9.5,4 7,6.2 7.8,9.5 5,7.8 2.2,9.5 3,6.2 0.5,4 3.8,3.8"
+    fill={i <= n ? G : 'rgba(255,255,255,0.12)'} />
+      </svg>
+  )}
+  </div>;
+
+
+const Rule = ({ label }) =>
+<div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '20px 0 14px' }}>
+    <div style={{ flex: 1, height: 1, background: 'rgba(212,168,83,0.12)' }} />
+    <span style={{ fontSize: 8, fontFamily: DS, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(212,168,83,0.4)' }}>{label}</span>
+    <div style={{ flex: 1, height: 1, background: 'rgba(212,168,83,0.12)' }} />
+  </div>;
+
+
+// ── Phone Frame wrapper ───────────────────────────────────────────
+const Phone = ({ children, bg = BG }) =>
+<div style={{
+  width: 390, height: 844,
+  borderRadius: 52,
+  background: bg,
+  position: 'relative',
+  overflow: 'hidden',
+  boxShadow: '0 0 0 1px rgba(255,255,255,0.07), 0 0 0 9px rgba(255,255,255,0.025), 0 48px 100px rgba(0,0,0,0.95)',
+  fontFamily: DS,
+  color: 'white'
+}}>
+    {/* Notch */}
+    <div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', width: 120, height: 34, background: bg, borderRadius: 20, zIndex: 999, boxShadow: '0 0 0 1px rgba(255,255,255,0.05)' }} />
+    {/* Status bar */}
+    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 56, zIndex: 998, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '16px 28px 0', pointerEvents: 'none' }}>
+      <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.5)', fontFamily: DS }}>9:41</span>
+      <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: 1 }}>
+        <div style={{ display: 'flex', gap: 1 }}>{[3, 4, 5, 6].map((h) => <div key={h} style={{ width: 3, height: h, background: 'rgba(255,255,255,0.45)', borderRadius: 1 }} />)}</div>
+        <svg width="14" height="10" viewBox="0 0 14 10"><path d="M0 3.5C3.5 0 10.5 0 14 3.5L12 5.5C9.5 3 4.5 3 2 5.5L0 3.5zM3.5 7C5 5.5 9 5.5 10.5 7L8.5 9C7.8 8.3 6.2 8.3 5.5 9L3.5 7z" fill="rgba(255,255,255,0.4)" /><circle cx="7" cy="9.5" r="1" fill="rgba(255,255,255,0.4)" /></svg>
+        <div style={{ width: 24, height: 11, border: '1.5px solid rgba(255,255,255,0.35)', borderRadius: 3, display: 'flex', alignItems: 'center', padding: '0 1px', gap: 1 }}>
+          <div style={{ width: 16, height: 7, background: 'rgba(255,255,255,0.4)', borderRadius: 1.5 }} />
+          <div style={{ width: 2, height: 5, background: 'rgba(255,255,255,0.25)', borderRadius: 1, marginLeft: 1 }} />
+        </div>
+      </div>
+    </div>
+    {/* Bottom home indicator */}
+    <div style={{ position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)', width: 130, height: 5, background: 'rgba(255,255,255,0.2)', borderRadius: 99, zIndex: 999 }} />
+    {/* Screen content */}
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+      {children}
+    </div>
+  </div>;
+
+
+// ── Bottom Nav ────────────────────────────────────────────────────
+const Nav = ({ active = 'home' }) => {
+  const tabs = [
+  { key: 'home', label: 'Accueil', path: 'M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3' },
+  { key: 'rankings', label: 'Collections', path: 'M12 2l3.1 6.3L22 9.3l-5 4.8 1.2 6.9L12 17.8l-6.2 3.2L7 14.1 2 9.3l6.9-1L12 2z' },
+  { key: 'discovery', label: 'Explorer', path: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z' },
+  { key: 'settings', label: 'Gérer', path: 'M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96a7.3 7.3 0 00-1.62-.94l-.36-2.54A.48.48 0 0014 2.4h-3.84a.48.48 0 00-.47.41l-.36 2.54a7.3 7.3 0 00-1.62.94l-2.39-.96a.48.48 0 00-.59.22L2.74 8.87a.48.48 0 00.12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7.3 7.3 0 001.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 00-.12-.61l-2.03-1.58zM12 15.6a3.6 3.6 0 110-7.2 3.6 3.6 0 010 7.2z' }];
+
+  return (
+    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, pointerEvents: 'none', zIndex: 50 }}>
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 130, background: 'linear-gradient(to bottom, transparent, rgba(12,9,6,0.8) 40%, rgba(12,9,6,0.98) 100%)', pointerEvents: 'none' }} />
+      <div style={{ position: 'relative', margin: '0 14px 22px', height: 68, borderRadius: 999, background: 'rgba(18,13,8,0.97)', border: `1px solid ${BRD}`, display: 'flex', alignItems: 'center', padding: '0 6px', boxShadow: '0 12px 32px rgba(0,0,0,0.8)', overflow: 'hidden', pointerEvents: 'auto' }}>
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: 'linear-gradient(to right, transparent, rgba(212,168,83,0.5), transparent)' }} />
+        {tabs.map(({ key, label, path }) => {
+          const isActive = active === key;
+          return (
+            <div key={key} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+              {isActive ?
+              <div style={{ height: 50, padding: '0 10px', minWidth: 70, borderRadius: 999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, background: 'linear-gradient(135deg, #DFB96A 0%, #B8873A 100%)', boxShadow: `0 0 18px ${G}55, 0 2px 8px rgba(0,0,0,0.3)` }}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d={path} fill="#1A0E00" fillOpacity="0.9" /></svg>
+                  <span style={{ fontSize: 7.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8, color: '#1A0E00', fontFamily: DS }}>{label}</span>
+                </div> :
+
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d={path} fill="rgba(255,255,255,0.28)" /></svg>
+                  <span style={{ fontSize: 7, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.6, color: 'rgba(255,255,255,0.25)', fontFamily: DS }}>{label}</span>
+                </div>
+              }
+            </div>);
+
+        })}
+      </div>
+    </div>);
+
+};
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 1 — Home filled
+// ══════════════════════════════════════════════════════════════════
+const HomeScreen = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', paddingBottom: 160 }}>
+      {/* Header */}
+      <div style={{ padding: '70px 26px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+          <div style={{ flex: 1, height: '1px', background: 'rgba(212,168,83,0.2)' }} />
+          <span style={{ fontSize: 9, fontFamily: CG, fontStyle: 'italic', color: 'rgba(212,168,83,0.5)', letterSpacing: 3 }}>Mon Carnet</span>
+          <div style={{ flex: 1, height: '1px', background: 'rgba(212,168,83,0.2)' }} />
+        </div>
+        <div style={{ fontFamily: CG, fontSize: 46, fontStyle: 'italic', fontWeight: 700, lineHeight: '52px', color: 'white', marginBottom: 14 }}>Bonsoir</div>
+
+        {/* Stats row */}
+        <div style={{ display: 'flex', alignItems: 'stretch', gap: 0, marginBottom: 10 }}>
+          {[['4', 'Pépites'], ['4', 'Cuisines'], ['4', 'Visites']].map(([n, l], i) =>
+        <React.Fragment key={i}>
+              {i > 0 && <div style={{ width: 1, background: 'rgba(212,168,83,0.12)', margin: '2px 16px' }} />}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ fontFamily: CG, fontSize: 28, fontWeight: 700, fontStyle: 'italic', color: 'white', lineHeight: 1 }}>{n}</span>
+                <span style={{ fontSize: 8, fontWeight: 600, letterSpacing: 2.5, textTransform: 'uppercase', color: 'rgba(212,168,83,0.55)', fontFamily: DS }}>{l}</span>
+              </div>
+            </React.Fragment>
+        )}
+        </div>
+
+        {/* Level bar */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'rgba(212,168,83,0.1)', borderRadius: 99, padding: '4px 10px', border: `1px solid rgba(212,168,83,0.2)` }}>
+            <svg width="8" height="8" viewBox="0 0 24 24" fill="none"><path d="M3 17l6-6 4 4 8-10" stroke={G} strokeWidth="2.5" strokeLinecap="round" /></svg>
+            <span style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, color: G, fontFamily: DS }}>Curieux</span>
+          </div>
+          <div style={{ flex: 1, height: 2, background: 'rgba(255,255,255,0.06)', borderRadius: 99, overflow: 'hidden' }}>
+            <div style={{ width: '66%', height: '100%', background: `linear-gradient(to right, ${G}, #B8873A)`, borderRadius: 99 }} />
+          </div>
+          <span style={{ fontSize: 8, color: 'rgba(255,255,255,0.2)', fontFamily: DS }}>+2</span>
+        </div>
+      </div>
+
+      {/* Section label */}
+      <Rule label="Dernière pépite" />
+
+      {/* Hero Card */}
+      <div style={{ position: 'relative', height: 460, overflow: 'hidden' }}>
+        <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&q=80&w=800" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(12,9,6,0) 0%, rgba(12,9,6,0.35) 35%, rgba(12,9,6,0.98) 100%)' }} />
+        {/* Badge */}
+        <div style={{ position: 'absolute', top: 20, left: 20, display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(12,9,6,0.65)', border: `1px solid rgba(212,168,83,0.3)`, borderRadius: 99, padding: '6px 14px', backdropFilter: 'blur(8px)' }}>
+          <svg width="9" height="9" viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill={G} /></svg>
+          <span style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2, color: G, fontWeight: 700, fontFamily: DS }}>1ère visite · il y a 2 mois</span>
+        </div>
+        {/* Content */}
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 26 }}>
+          <span style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: 4, color: 'rgba(212,168,83,0.7)', fontWeight: 600, fontFamily: DS, display: 'block', marginBottom: 8 }}>Japonais</span>
+          <div style={{ fontFamily: CG, fontSize: 52, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '55px', marginBottom: 12 }}>Kei</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Stars n={5} size={13} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: 2, color: G, fontWeight: 700, fontFamily: DS }}>Voir</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke={G} strokeWidth="2.5" strokeLinecap="round" /></svg>
+            </div>
+          </div>
+          <div style={{ fontFamily: CG, fontSize: 13, fontStyle: 'italic', color: 'rgba(255,255,255,0.5)', lineHeight: '20px', marginTop: 10 }}>
+            « La fusion franco-japonaise à son apogée. Menu dégustation exceptionnel. »
+          </div>
+        </div>
+      </div>
+
+      {/* Trésors */}
+      <div style={{ padding: '0 20px' }}>
+        <Rule label="Mes trésors · 5 étoiles" />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {[
+        { name: 'Kei', type: 'Japonais', img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&q=80&w=800' },
+        { name: 'Septime', type: 'Gastronomique', img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=800' }].
+        map((r, i) =>
+        <div key={i} style={{ height: 72, borderRadius: 18, overflow: 'hidden', position: 'relative', border: `1px solid rgba(212,168,83,0.16)` }}>
+              <img src={r.img} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.35 }} alt="" />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(12,9,6,0.1), rgba(12,9,6,0.7))' }} />
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', height: '100%', padding: '0 18px' }}>
+                <div>
+                  <div style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2, color: G, opacity: 0.75, marginBottom: 3, fontFamily: DS, fontWeight: 600 }}>{r.type}</div>
+                  <div style={{ fontFamily: CG, fontSize: 19, fontStyle: 'italic', color: 'white' }}>{r.name}</div>
+                </div>
+                <Stars n={5} size={9} />
+              </div>
+            </div>
+        )}
+        </div>
+      </div>
+
+      {/* Footer ornament */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '32px 20px 8px' }}>
+        <div style={{ flex: 1, height: 1, background: 'rgba(212,168,83,0.12)' }} />
+        <span style={{ fontSize: 8, letterSpacing: 4, color: 'rgba(212,168,83,0.2)', fontFamily: CG, fontStyle: 'italic' }}>· fin du carnet ·</span>
+        <div style={{ flex: 1, height: 1, background: 'rgba(212,168,83,0.12)' }} />
+      </div>
+    </div>
+    <Nav active="home" />
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 2 — Home empty
+// ══════════════════════════════════════════════════════════════════
+const HomeEmpty = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column' }}>
+      {/* Header */}
+      <div style={{ padding: '70px 26px 24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+          <div style={{ flex: 1, height: '1px', background: 'rgba(212,168,83,0.2)' }} />
+          <span style={{ fontSize: 9, fontFamily: CG, fontStyle: 'italic', color: 'rgba(212,168,83,0.5)', letterSpacing: 3 }}>Mon Carnet</span>
+          <div style={{ flex: 1, height: '1px', background: 'rgba(212,168,83,0.2)' }} />
+        </div>
+        <div style={{ fontFamily: CG, fontSize: 46, fontStyle: 'italic', fontWeight: 700, lineHeight: '52px', color: 'white', marginBottom: 6 }}>Bonjour</div>
+        <div style={{ fontSize: 9, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(212,168,83,0.45)', fontFamily: DS }}>Votre carnet vous attend</div>
+      </div>
+
+      {/* Empty hero */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, padding: '0 32px', paddingBottom: 120 }}>
+        {/* Ornamental circle */}
+        <div style={{ position: 'relative', width: 160, height: 160 }}>
+          <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `1px solid rgba(212,168,83,0.1)` }} />
+          <div style={{ position: 'absolute', inset: 12, borderRadius: '50%', border: `1px dashed rgba(212,168,83,0.08)` }} />
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
+              <path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" stroke="rgba(212,168,83,0.3)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          {/* Decorative dots */}
+          {[0, 60, 120, 180, 240, 300].map((deg) =>
+        <div key={deg} style={{ position: 'absolute', top: '50%', left: '50%', width: 4, height: 4, borderRadius: '50%', background: `rgba(212,168,83,${deg % 120 === 0 ? '0.3' : '0.1'})`, transform: `rotate(${deg}deg) translateY(-74px) translateX(-2px)` }} />
+        )}
+        </div>
+
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontFamily: CG, fontSize: 26, fontStyle: 'italic', fontWeight: 600, color: 'rgba(255,255,255,0.3)', lineHeight: '34px', marginBottom: 10 }}>
+            Vos premières pépites<br />vous attendent
+          </div>
+          <div style={{ fontSize: 9, fontWeight: 500, color: 'rgba(255,255,255,0.15)', letterSpacing: 1.5, textTransform: 'uppercase', fontFamily: DS }}>Archivez vos coups de cœur culinaires</div>
+        </div>
+
+        {/* CTA */}
+        <div style={{ width: '100%', padding: '18px 0', background: `linear-gradient(135deg, #DFB96A, #B8873A)`, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: `0 8px 28px rgba(212,168,83,0.3)` }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#1A0E00" strokeWidth="2.5" strokeLinecap="round" /></svg>
+          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: '#1A0E00', fontFamily: DS }}>Archiver ma première pépite</span>
+        </div>
+      </div>
+    </div>
+    <Nav active="home" />
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 3 — Restaurant Detail
+// ══════════════════════════════════════════════════════════════════
+const DetailScreen = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, background: '#0C0906' }}>
+      {/* Hero */}
+      <div style={{ height: 280, position: 'relative' }}>
+        <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=800" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(12,9,6,0.2) 0%, rgba(12,9,6,0.3) 50%, #0C0906 100%)' }} />
+        {/* Action btns */}
+        <div style={{ position: 'absolute', top: 56, right: 20, display: 'flex', gap: 8 }}>
+          {['✕', '✏'].map((ic, i) =>
+        <div key={i} style={{ width: 38, height: 38, background: 'rgba(12,9,6,0.7)', borderRadius: 999, border: '1px solid rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)' }}>
+              <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)' }}>{ic}</span>
+            </div>
+        )}
+        </div>
+        <div style={{ position: 'absolute', top: 56, left: 20, width: 38, height: 38, background: 'rgba(12,9,6,0.7)', borderRadius: 999, border: '1px solid rgba(239,68,68,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontSize: 13 }}>🗑</span>
+        </div>
+      </div>
+
+      {/* Content scroll */}
+      <div style={{ position: 'absolute', top: 250, left: 0, right: 0, bottom: 0, overflowY: 'auto', padding: '0 28px 80px' }}>
+        {/* Identity */}
+        <div style={{ marginBottom: 24 }}>
+          <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, color: G, fontFamily: DS }}>Gastronomique</span>
+          <div style={{ fontFamily: CG, fontSize: 40, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '44px', margin: '6px 0' }}>Septime</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+            <Stars n={5} size={13} />
+            <span style={{ fontSize: 9, fontFamily: DS, color: 'rgba(212,168,83,0.6)', fontStyle: 'italic', letterSpacing: 0.5 }}>1ère visite · il y a 6 mois</span>
+          </div>
+          <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.25)', textTransform: 'uppercase', letterSpacing: 2.5, fontFamily: DS }}>80 Rue de Charonne, Paris 11e</div>
+        </div>
+
+        {/* Add visit CTA */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '14px 0', background: 'rgba(212,168,83,0.07)', border: `1px solid rgba(212,168,83,0.22)`, borderRadius: 16, marginBottom: 28 }}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke={G} strokeWidth="2.5" strokeLinecap="round" /></svg>
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: G, fontFamily: DS }}>Nouvelle visite</span>
+        </div>
+
+        {/* Timeline */}
+        <Rule label="Historique" />
+        <div style={{ display: 'flex', gap: 16 }}>
+          {/* Timeline line */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 16 }}>
+            <div style={{ width: 10, height: 10, borderRadius: 99, background: G, border: `2px solid rgba(212,168,83,0.4)`, marginTop: 4, flexShrink: 0 }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+              <div>
+                <div style={{ fontSize: 15, fontFamily: CG, fontStyle: 'italic', fontWeight: 700, color: G, marginBottom: 4 }}>1ère visite</div>
+                <div style={{ fontSize: 9, color: DIM, textTransform: 'uppercase', letterSpacing: 1.5, fontFamily: DS }}>Octobre 2025 · il y a 6 mois</div>
+              </div>
+              <Stars n={5} size={11} />
+            </div>
+            {/* Dish tag */}
+            <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px', background: 'rgba(212,168,83,0.1)', border: `1px solid rgba(212,168,83,0.3)`, borderRadius: 99 }}>
+                <span style={{ fontSize: 12 }}>❤️</span>
+                <span style={{ fontSize: 12, fontFamily: CG, fontStyle: 'italic', color: 'white' }}>Canard de Challans rôti</span>
+              </div>
+            </div>
+            {/* Quote */}
+            <div style={{ padding: 18, background: 'rgba(255,255,255,0.03)', borderRadius: 18, border: '1px solid rgba(255,255,255,0.05)' }}>
+              <span style={{ fontFamily: CG, fontStyle: 'italic', fontSize: 14, color: 'rgba(209,213,219,0.9)', lineHeight: '22px' }}>
+                «&thinsp;Une cuisine d'auteur brute et élégante. Le homard bleu est inoubliable.&thinsp;»
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Phone>;
+
+
+// ── Shared sheet wrapper ──────────────────────────────────────────
+const Sheet = ({ children, title, subtitle }) =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, background: 'rgba(12,9,6,0.55)' }} />
+    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '93%', background: '#110C07', borderRadius: '30px 30px 0 0', border: `1px solid rgba(212,168,83,0.18)`, borderBottom: 'none', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      {/* Drag handle */}
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 13, paddingBottom: 4, flexShrink: 0 }}>
+        <div style={{ width: 36, height: 4, borderRadius: 99, background: 'rgba(255,255,255,0.12)' }} />
+      </div>
+      <div style={{ height: 1, background: 'linear-gradient(to right, transparent, rgba(212,168,83,0.38), transparent)', flexShrink: 0 }} />
+      {/* Header */}
+      <div style={{ padding: '16px 28px 0', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
+          <svg width="9" height="9" viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill={G} /></svg>
+          <span style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2.5, color: G, fontWeight: 700, fontFamily: DS }}>{subtitle}</span>
+        </div>
+        <div style={{ fontFamily: CG, fontSize: 33, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '37px' }}>{title}</div>
+      </div>
+      {/* Scrollable content */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '16px 28px 32px' }}>
+        {children}
+      </div>
+    </div>
+  </Phone>;
+
+
+const SheetRule = ({ label }) =>
+<div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0 14px' }}>
+    <div style={{ flex: 1, height: 1, background: 'rgba(212,168,83,0.1)' }} />
+    <span style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(212,168,83,0.38)' }}>{label}</span>
+    <div style={{ flex: 1, height: 1, background: 'rgba(212,168,83,0.1)' }} />
+  </div>;
+
+
+const Field = ({ label, value, dimmed, active }) =>
+<div style={{ marginBottom: 14 }}>
+    <div style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 7, fontFamily: DS, fontWeight: 700 }}>{label}</div>
+    <div style={{ background: active ? 'rgba(212,168,83,0.04)' : 'rgba(255,255,255,0.04)', border: `1px solid ${active ? 'rgba(212,168,83,0.45)' : 'rgba(255,255,255,0.08)'}`, borderRadius: 15, padding: '13px 18px' }}>
+      <span style={{ fontSize: 14, color: dimmed ? 'rgba(255,255,255,0.2)' : 'white', fontFamily: DS, fontStyle: dimmed ? 'italic' : 'normal' }}>{value}</span>
+    </div>
+  </div>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 4a — Nouvelle pépite · Le lieu + Le verdict
+// ══════════════════════════════════════════════════════════════════
+const AddModal = () =>
+<Sheet title="Nouvelle pépite" subtitle="Nouveau trésor à archiver">
+    <SheetRule label="Le lieu" />
+    <Field label="Nom de la pépite" value="Septime" />
+    {/* Category chip */}
+    <div style={{ marginBottom: 14 }}>
+      <div style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 7, fontFamily: DS, fontWeight: 700 }}>Sa spécialité</div>
+      <div style={{ background: 'rgba(212,168,83,0.06)', border: `1px solid rgba(212,168,83,0.3)`, borderRadius: 15, padding: '13px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span style={{ fontSize: 14, color: 'white', fontFamily: DS }}>Gastronomique</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(212,168,83,0.5)" strokeWidth="2" strokeLinecap="round" /></svg>
+      </div>
+    </div>
+    <Field label="Où trouver cette pépite" value="80 Rue de Charonne, 75011 Paris" />
+
+    <SheetRule label="Le verdict" />
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+      <div style={{ fontFamily: CG, fontSize: 13, fontStyle: 'italic', color: 'rgba(255,255,255,0.32)', textAlign: 'center' }}>Combien d'étoiles mérite cette pépite ?</div>
+      {/* Interactive stars — 4 selected */}
+      <div style={{ display: 'flex', gap: 10, padding: '14px 20px', background: 'rgba(255,255,255,0.04)', borderRadius: 22, border: '1px solid rgba(255,255,255,0.05)' }}>
+        {[1, 2, 3, 4, 5].map((i) =>
+      <svg key={i} width="30" height="30" viewBox="0 0 24 24" style={{ transform: i <= 4 ? 'scale(1.05)' : 'scale(1)' }}>
+            <polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3"
+        fill={i <= 4 ? G : 'rgba(255,255,255,0.09)'} />
+          </svg>
+      )}
+      </div>
+    </div>
+
+    {/* L'assiette mémorable — collapsed */}
+    <SheetRule label="L'assiette mémorable" />
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', background: 'rgba(255,255,255,0.03)', border: '1px dashed rgba(255,255,255,0.09)', borderRadius: 16, marginBottom: 14, cursor: 'pointer' }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span style={{ flex: 1, fontSize: 13, color: 'rgba(255,255,255,0.28)', fontFamily: CG, fontStyle: 'italic' }}>Ajouter les plats mémorables</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(255,255,255,0.18)" strokeWidth="2" strokeLinecap="round" /></svg>
+    </div>
+
+    {/* Ressenti */}
+    <SheetRule label="Ce que j'ai aimé" />
+    <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 15, padding: '14px 18px', minHeight: 76 }}>
+      <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.2)', fontFamily: CG, fontStyle: 'italic' }}>L'ambiance, les détails, les émotions...</span>
+    </div>
+
+    {/* CTA — inactive */}
+    <div style={{ marginTop: 18, padding: '17px 0', borderRadius: 20, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+      <svg width="12" height="12" viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill="rgba(255,255,255,0.15)" /></svg>
+      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.18)', fontFamily: DS }}>Sceller dans le carnet</span>
+    </div>
+  </Sheet>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 4b — L'assiette mémorable · expanded
+// ══════════════════════════════════════════════════════════════════
+const AddModalMenu = () => {
+  const CATS = [
+  { key: 'entree', label: 'Entrée', icon: 'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z', dishes: [{ text: 'Tataki Wagyu', emoji: '👑' }, { text: 'Burrata crémeuse', emoji: '🔥' }], full: true },
+  { key: 'plat', label: 'Plat', icon: 'M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0 .55-3.36 1-7.52 1-4.16 0-7.51-.45-7.51-1v-1h15.03v1z', dishes: [{ text: 'Homard breton', emoji: '❤️' }], full: false },
+  { key: 'dessert', label: 'Dessert', icon: 'M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05z', dishes: [{ text: 'Mochi matcha', emoji: '✨' }], full: false },
+  { key: 'cocktail', label: 'Cocktail', icon: 'M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z', dishes: [], full: false }];
+
+
+  return (
+    <Sheet title="Kei" subtitle="2ème visite · assiette mémorable">
+      {/* Collapsed lieu recap */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: 'rgba(255,255,255,0.03)', borderRadius: 12, marginBottom: 4 }}>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="rgba(255,255,255,0.2)" /></svg>
+        <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)', fontFamily: DS, flex: 1 }}>5 Rue du Coq Héron, 75001 Paris</span>
+        <Stars n={5} size={8} />
+      </div>
+
+      <SheetRule label="L'assiette mémorable" />
+
+      {/* Expanded dish section */}
+      <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 20, padding: '4px 16px', marginBottom: 16 }}>
+        {CATS.map(({ key, label, dishes, full }, si) =>
+        <div key={key}>
+            {si > 0 && <div style={{ height: 1, background: 'rgba(255,255,255,0.05)', margin: '2px 0' }} />}
+            <div style={{ padding: '12px 0' }}>
+              {/* Row header */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: dishes.length > 0 ? 10 : 0 }}>
+                <div style={{ width: 28, height: 28, borderRadius: 8, background: dishes.length > 0 ? 'rgba(212,168,83,0.1)' : 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill={dishes.length > 0 ? G : '#374151'}><path d={key === 'entree' ? 'M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3' : key === 'plat' ? 'M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z' : key === 'dessert' ? 'M12 3a4 4 0 014 4v1h2a2 2 0 012 2v1a9 9 0 01-9 9 9 9 0 01-9-9v-1a2 2 0 012-2h2V7a4 4 0 014-4z' : 'M5 3l-.65 3.34C5.93 6.01 7 5 9 5c2 0 3 1.5 4 1.5s1.5-1 3.5-1l-1 5c-1.5.5-2 1-3 1-1.5 0-2.5-1-4-1s-2 1-3 1l-1-8h.5zm1 10h12v1H6v-1zm0 2h12v2H6v-2z'} /></svg>
+                </div>
+                <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.5, color: dishes.length > 0 ? 'rgba(212,168,83,0.75)' : '#374151', fontFamily: DS }}>{label}</span>
+                <div style={{ flex: 1 }} />
+                {full ?
+              <span style={{ fontSize: 9, color: 'rgba(212,168,83,0.35)', fontFamily: CG, fontStyle: 'italic' }}>complet</span> :
+
+              <div style={{ padding: '5px 10px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 999 }}>
+                    <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, color: 'rgba(255,255,255,0.28)', fontFamily: DS }}>+ ajouter</span>
+                  </div>
+              }
+              </div>
+              {/* Dish chips */}
+              {dishes.length > 0 &&
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {dishes.map((d, i) =>
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 11px', background: 'rgba(212,168,83,0.09)', border: '1px solid rgba(212,168,83,0.3)', borderRadius: 999 }}>
+                      <span style={{ fontSize: 13 }}>{d.emoji}</span>
+                      <span style={{ fontSize: 13, fontFamily: CG, fontStyle: 'italic', color: 'white' }}>{d.text}</span>
+                      <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.22)', marginLeft: 2, fontWeight: 700, cursor: 'pointer' }}>✕</span>
+                    </div>
+              )}
+                </div>
+            }
+              {/* Active input for Plat */}
+              {key === 'dessert' &&
+            <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
+                  <div style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: `1px solid rgba(212,168,83,0.25)`, borderRadius: 12, padding: '10px 14px' }}>
+                    <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.35)', fontFamily: CG, fontStyle: 'italic' }}>Quel dessert vous a marqué ?</span>
+                  </div>
+                  <div style={{ width: 36, height: 36, background: 'rgba(212,168,83,0.2)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke={G} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </div>
+                </div>
+            }
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* CTA active */}
+      <div style={{ padding: '17px 0', borderRadius: 20, background: `linear-gradient(135deg, #DFB96A, #B8873A)`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: `0 6px 24px rgba(212,168,83,0.3)` }}>
+        <svg width="12" height="12" viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill="#1A0E00" /></svg>
+        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: '#1A0E00', fontFamily: DS }}>Sceller dans le carnet</span>
+      </div>
+    </Sheet>);
+
+};
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 4c — Les souvenirs · section photos (NOUVELLE FEATURE)
+// ══════════════════════════════════════════════════════════════════
+const AddModalPhotos = () =>
+<Sheet title="Les souvenirs" subtitle="Nouvelle feature · photos de visite">
+    {/* Context recap */}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+      <div style={{ fontFamily: CG, fontSize: 18, fontStyle: 'italic', color: 'rgba(255,255,255,0.5)' }}>Septime</div>
+      <div style={{ width: 3, height: 3, borderRadius: 99, background: 'rgba(212,168,83,0.3)' }} />
+      <Stars n={5} size={9} />
+    </div>
+
+    <SheetRule label="Les souvenirs" />
+
+    {/* Photo grid — 3 slots wide + 1 empty */}
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 16 }}>
+      {/* Slot 1 — filled: ambiance */}
+      <div style={{ aspectRatio: '1', borderRadius: 16, overflow: 'hidden', position: 'relative', border: `1px solid rgba(212,168,83,0.2)` }}>
+        <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=300" style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 50%)' }} />
+        <div style={{ position: 'absolute', top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: 'rgba(12,9,6,0.75)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontSize: 8, color: 'rgba(255,255,255,0.7)', fontWeight: 700 }}>✕</span>
+        </div>
+        <div style={{ position: 'absolute', bottom: 6, left: 6 }}>
+          <span style={{ fontSize: 7, color: 'rgba(255,255,255,0.6)', fontFamily: DS, textTransform: 'uppercase', letterSpacing: 1 }}>Salle</span>
+        </div>
+      </div>
+
+      {/* Slot 2 — filled: plat */}
+      <div style={{ aspectRatio: '1', borderRadius: 16, overflow: 'hidden', position: 'relative', border: `1px solid rgba(212,168,83,0.2)` }}>
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=300" style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 50%)' }} />
+        <div style={{ position: 'absolute', top: 6, right: 6, width: 20, height: 20, borderRadius: 99, background: 'rgba(12,9,6,0.75)', border: '1px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontSize: 8, color: 'rgba(255,255,255,0.7)', fontWeight: 700 }}>✕</span>
+        </div>
+        <div style={{ position: 'absolute', bottom: 6, left: 6 }}>
+          <span style={{ fontSize: 7, color: 'rgba(255,255,255,0.6)', fontFamily: DS, textTransform: 'uppercase', letterSpacing: 1 }}>Plat</span>
+        </div>
+      </div>
+
+      {/* Slot 3 — empty */}
+      <div style={{ aspectRatio: '1', borderRadius: 16, border: '1px dashed rgba(212,168,83,0.2)', background: 'rgba(255,255,255,0.025)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, cursor: 'pointer' }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="rgba(212,168,83,0.4)" strokeWidth="2" strokeLinecap="round" /></svg>
+        <span style={{ fontSize: 7, color: 'rgba(212,168,83,0.35)', fontFamily: DS, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1 }}>Ajouter</span>
+      </div>
+    </div>
+
+    {/* Source options */}
+    <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
+      {[
+    { label: 'Pellicule', icon: 'M20 5H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2zm-8 11a4 4 0 110-8 4 4 0 010 8zM4 8H2M4 16H2M22 8h-2M22 16h-2' },
+    { label: 'Appareil photo', icon: 'M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zM9 3L7.17 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.17L15 3H9z' },
+    { label: 'URL photo', icon: 'M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71' }].
+    map((opt, i) =>
+    <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7, padding: '12px 8px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 16, cursor: 'pointer' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d={opt.icon} stroke="rgba(212,168,83,0.55)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span style={{ fontSize: 9, fontFamily: DS, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, color: 'rgba(255,255,255,0.3)' }}>{opt.label}</span>
+        </div>
+    )}
+    </div>
+
+    {/* URL input (active state for 3rd option) */}
+    <div style={{ marginBottom: 20 }}>
+      <div style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 8, fontFamily: DS, fontWeight: 700 }}>Ou collez une URL</div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ flex: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, padding: '12px 16px' }}>
+          <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.2)', fontFamily: DS }}>https://...</span>
+        </div>
+        <div style={{ width: 44, height: 44, borderRadius: 14, background: `rgba(212,168,83,0.12)`, border: `1px solid rgba(212,168,83,0.25)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke={G} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </div>
+      </div>
+    </div>
+
+    {/* Caption field */}
+    <div style={{ marginBottom: 20 }}>
+      <div style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 8, fontFamily: DS, fontWeight: 700 }}>Légende (optionnel)</div>
+      <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: '12px 16px' }}>
+        <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.18)', fontFamily: CG, fontStyle: 'italic' }}>Le moment, le plat, l'émotion...</span>
+      </div>
+    </div>
+
+    {/* Note de conception */}
+    <div style={{ padding: '14px 16px', background: 'rgba(212,168,83,0.05)', border: `1px solid rgba(212,168,83,0.15)`, borderRadius: 14, marginBottom: 14 }}>
+      <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.55)', marginBottom: 5 }}>💡 Note de conception</div>
+      <div style={{ fontSize: 11, fontFamily: CG, fontStyle: 'italic', color: 'rgba(255,255,255,0.35)', lineHeight: '17px' }}>
+        Les photos sont liées à chaque visite — plusieurs photos par visite, organisées par tags (Salle · Plat · Ambiance · Vin).
+      </div>
+    </div>
+
+    {/* CTA */}
+    <div style={{ padding: '17px 0', borderRadius: 20, background: `linear-gradient(135deg, #DFB96A, #B8873A)`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: `0 6px 24px rgba(212,168,83,0.3)` }}>
+      <svg width="12" height="12" viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill="#1A0E00" /></svg>
+      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: '#1A0E00', fontFamily: DS }}>Sceller dans le carnet</span>
+    </div>
+  </Sheet>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 5 — Collections Grid
+// ══════════════════════════════════════════════════════════════════
+const CollectionsScreen = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', padding: '72px 20px 140px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <div style={{ flex: 1, height: 1, background: 'rgba(212,168,83,0.12)' }} />
+        <span style={{ fontSize: 8, fontFamily: DS, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase', color: 'rgba(212,168,83,0.35)' }}>Classement</span>
+        <div style={{ flex: 1, height: 1, background: 'rgba(212,168,83,0.12)' }} />
+      </div>
+      <div style={{ fontFamily: CG, fontSize: 40, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '44px', marginBottom: 20 }}>Mes collections</div>
+
+      {/* Search bar */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(255,255,255,0.05)', border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 16, padding: '12px 16px', marginBottom: 20 }}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="rgba(255,255,255,0.25)" strokeWidth="2" /><path d="M21 21l-4.35-4.35" stroke="rgba(255,255,255,0.25)" strokeWidth="2" strokeLinecap="round" /></svg>
+        <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.2)', fontFamily: DS }}>Rechercher une collection...</span>
+      </div>
+
+      {/* Grid */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {[
+      [
+      { name: 'Gastronomique', count: 1, img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=600', top: 'Septime' },
+      { name: 'Italien', count: 1, img: 'https://images.unsplash.com/photo-1498579127080-c8946683e354?auto=format&fit=crop&q=80&w=600', top: "Ciro's" }],
+
+      [
+      { name: 'Japonais', count: 1, img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&q=80&w=600', top: 'Kei' },
+      { name: 'Bistronomie', count: 1, img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=600', top: 'Le Comptoir' }]].
+
+      map((row, ri) =>
+      <div key={ri} style={{ display: 'flex', gap: 14 }}>
+            {row.map((cat, ci) =>
+        <div key={ci} style={{ flex: 1, height: 190, borderRadius: 28, overflow: 'hidden', position: 'relative', border: `1px solid rgba(212,168,83,0.25)`, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                <img src={cat.img} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.55 }} alt="" />
+                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 20%, rgba(12,9,6,0.92) 100%)' }} />
+                <div style={{ position: 'absolute', top: 14, right: 14, background: 'rgba(12,9,6,0.7)', border: `1px solid rgba(212,168,83,0.35)`, borderRadius: 99, padding: '4px 10px', backdropFilter: 'blur(4px)' }}>
+                  <span style={{ fontSize: 8, fontFamily: CG, fontStyle: 'italic', color: G }}>{cat.count} pépite</span>
+                </div>
+                <div style={{ position: 'relative', zIndex: 1, padding: 16 }}>
+                  <div style={{ fontFamily: CG, fontSize: 20, fontStyle: 'italic', fontWeight: 700, color: 'white', marginBottom: 3 }}>{cat.name}</div>
+                  <div style={{ fontSize: 10, fontFamily: CG, fontStyle: 'italic', color: G, opacity: 0.8 }}>· {cat.top}</div>
+                </div>
+              </div>
+        )}
+          </div>
+      )}
+      </div>
+    </div>
+    <Nav active="rankings" />
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 6 — Collection Detail (Gastronomique)
+// ══════════════════════════════════════════════════════════════════
+const CollectionDetail = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', padding: '72px 20px 140px' }}>
+      {/* Ghost backdrop text */}
+      <div style={{ position: 'relative', overflow: 'hidden', marginBottom: 8 }}>
+        <div style={{ position: 'absolute', top: -14, left: -8, fontSize: 90, fontFamily: CG, fontStyle: 'italic', fontWeight: 700, color: 'rgba(212,168,83,0.045)', letterSpacing: -3, lineHeight: '90px', textTransform: 'uppercase', userSelect: 'none' }}>Gastro</div>
+        {/* Back button */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 24, position: 'relative' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="rgba(255,255,255,0.8)" strokeWidth="2.5" strokeLinecap="round" /></svg>
+          <span style={{ fontSize: 12, fontFamily: CG, fontStyle: 'italic', color: 'rgba(255,255,255,0.4)' }}>Mes collections</span>
+          <div style={{ flex: 1 }} />
+          <div style={{ padding: '7px 14px', borderRadius: 99, border: `1px solid rgba(212,168,83,0.25)`, background: 'rgba(212,168,83,0.06)' }}>
+            <span style={{ fontSize: 9, fontFamily: CG, fontStyle: 'italic', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.5, color: G }}>Classer</span>
+          </div>
+        </div>
+        <div style={{ position: 'relative' }}>
+          <div style={{ fontFamily: CG, fontSize: 44, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '46px' }}>Gastronomique</div>
+          <div style={{ fontSize: 10, fontFamily: CG, fontStyle: 'italic', color: 'rgba(212,168,83,0.45)', marginTop: 4 }}>1 pépite · classement personnel</div>
+        </div>
+      </div>
+
+      {/* Palmarès */}
+      <Rule label="Palmarès" />
+
+      {/* Champion card */}
+      <div style={{ height: 240, borderRadius: 28, overflow: 'hidden', position: 'relative', border: `1px solid rgba(212,168,83,0.35)`, marginBottom: 10 }}>
+        <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=800" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.65 }} alt="" />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(12,9,6,0) 0%, rgba(12,9,6,0.55) 45%, rgba(12,9,6,0.97) 100%)' }} />
+        {/* Champion badge */}
+        <div style={{ position: 'absolute', top: 18, right: 18, display: 'flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 99, background: 'rgba(212,168,83,0.15)', border: `1px solid rgba(212,168,83,0.45)` }}>
+          <span style={{ fontSize: 8, fontFamily: CG, fontStyle: 'italic', fontWeight: 700, letterSpacing: 1.2, textTransform: 'uppercase', color: G }}>Champion</span>
+        </div>
+        {/* Content */}
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: 22, display: 'flex', alignItems: 'flex-end', gap: 14 }}>
+          <span style={{ fontSize: 80, fontFamily: CG, fontStyle: 'italic', fontWeight: 700, color: G, lineHeight: '76px', opacity: 0.9 }}>1</span>
+          <div style={{ flex: 1, paddingBottom: 6 }}>
+            <div style={{ fontFamily: CG, fontSize: 26, fontStyle: 'italic', fontWeight: 700, color: 'white', letterSpacing: -0.5, lineHeight: '28px', marginBottom: 6 }}>Septime</div>
+            <Stars n={5} size={10} />
+            <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: 2, marginTop: 6, fontFamily: DS }}>80 Rue de Charonne, 75011</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Empty slots 2 & 3 */}
+      <div style={{ display: 'flex', gap: 10 }}>
+        {['#2', '#3'].map((n, i) =>
+      <div key={i} style={{ flex: 1, height: 130, borderRadius: 22, border: '1px dashed rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ fontFamily: CG, fontStyle: 'italic', fontSize: 40, color: 'rgba(255,255,255,0.06)', fontWeight: 700 }}>{n}</span>
+          </div>
+      )}
+      </div>
+    </div>
+    <Nav active="rankings" />
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 7 — Découvertes
+// ══════════════════════════════════════════════════════════════════
+const DiscoveryScreen = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', padding: '72px 24px 140px' }}>
+      <div style={{ marginBottom: 28 }}>
+        <div style={{ fontFamily: CG, fontSize: 38, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '42px', marginBottom: 4 }}>Mes Favs</div>
+        <div style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: 2.5, color: 'rgba(255,255,255,0.25)', fontFamily: DS, fontWeight: 500 }}>2 ADRESSES À VISITER</div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {[
+      { name: 'Plénitude', type: 'Gastronomique', addr: '8 Quai du Louvre, 75001', src: 'Instagram @chefarnauddonckele' },
+      { name: 'Ōkan', type: 'Japonais', addr: '5 Rue des Gravilliers, 75003', src: 'Le Fooding 2026' }].
+      map((d, i) =>
+      <div key={i} style={{ background: SURF, border: `1px solid ${BRD2}`, borderRadius: 28, padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {/* Top row */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+              <div>
+                <div style={{ fontSize: 8, fontWeight: 700, color: G, textTransform: 'uppercase', letterSpacing: 3, marginBottom: 5, fontFamily: DS }}>
+                  {d.type}
+                </div>
+                <div style={{ fontFamily: CG, fontSize: 26, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '28px' }}>{d.name}</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </div>
+
+            {/* Meta */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="rgba(255,255,255,0.22)" /></svg>
+              <span style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: 1.5, color: 'rgba(255,255,255,0.25)', fontFamily: DS }}>{d.addr}</span>
+            </div>
+            <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.18)', fontFamily: CG, fontStyle: 'italic' }}>Source : {d.src}</div>
+
+            {/* CTA */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px 0', background: 'rgba(212,168,83,0.07)', border: `1px solid rgba(212,168,83,0.2)`, borderRadius: 14 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke={G} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.5, color: G, fontFamily: DS }}>J'y suis allé !</span>
+            </div>
+          </div>
+      )}
+      </div>
+
+      {/* Add discovery btn */}
+      <div style={{ marginTop: 20, padding: '16px 0', background: `linear-gradient(135deg, rgba(212,168,83,0.12), rgba(212,168,83,0.06))`, border: `1px dashed rgba(212,168,83,0.25)`, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke={G} strokeWidth="2.5" strokeLinecap="round" /></svg>
+        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: G, fontFamily: DS }}>Nouvelle découverte</span>
+      </div>
+    </div>
+    <Nav active="discovery" />
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 04d — Archivage · Vue haute (formulaire réel fidèle)
+// ══════════════════════════════════════════════════════════════════
+const ArchivageTop = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, background: 'rgba(12,9,6,0.5)' }} />
+    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '91%', background: '#110C07', borderRadius: '30px 30px 0 0', border: `1px solid rgba(212,168,83,0.18)`, borderBottom: 'none', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 13, flexShrink: 0 }}>
+        <div style={{ width: 36, height: 4, borderRadius: 99, background: 'rgba(255,255,255,0.12)' }} />
+      </div>
+      <div style={{ height: 1, background: 'linear-gradient(to right, transparent, rgba(212,168,83,0.38), transparent)', flexShrink: 0 }} />
+      {/* Header */}
+      <div style={{ padding: '16px 28px 0', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexShrink: 0 }}>
+        <div>
+          <div style={{ fontFamily: CG, fontSize: 40, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '44px' }}>Archivage</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
+            <svg width="9" height="9" viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill={G} /></svg>
+            <span style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2.5, color: G, fontWeight: 700, fontFamily: DS }}>Nouveau trésor</span>
+          </div>
+        </div>
+        <div style={{ width: 38, height: 38, borderRadius: 99, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
+          <span style={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }}>✕</span>
+        </div>
+      </div>
+      {/* Fields */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '20px 28px 16px' }}>
+        {[
+      { label: 'Établissement', ph: 'Le nom du lieu...' },
+      { label: 'Cuisine', ph: 'Quelle spécialité ?', picker: true },
+      { label: 'Localisation', ph: 'Adresse ou quartier...' }].
+      map((f, i) =>
+      <div key={i} style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 7 }}>{f.label}</div>
+            <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 15, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.2)', fontFamily: DS, fontStyle: 'italic' }}>{f.ph}</span>
+              {f.picker && <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" /></svg>}
+            </div>
+          </div>
+      )}
+
+        {/* Votre Verdict */}
+        <div style={{ marginBottom: 14 }}>
+          <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 7 }}>Votre Verdict</div>
+          <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 15, padding: '16px 0', display: 'flex', justifyContent: 'center', gap: 14 }}>
+            {[1, 2, 3, 4, 5].map((i) =>
+          <svg key={i} width="30" height="30" viewBox="0 0 24 24">
+                <polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.2" />
+              </svg>
+          )}
+          </div>
+        </div>
+
+        {/* Photos */}
+        <div style={{ marginBottom: 14 }}>
+          <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 10 }}>Photos</div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            {/* Add slot */}
+            <div style={{ width: 88, height: 88, borderRadius: 18, border: '1.5px dashed rgba(255,255,255,0.14)', background: 'rgba(255,255,255,0.025)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="rgba(255,255,255,0.25)" strokeWidth="1.4" />
+                <path d="M12 8v8M8 12h8" stroke="rgba(255,255,255,0.25)" strokeWidth="1.6" strokeLinecap="round" />
+                <circle cx="17" cy="7" r="1.5" fill="rgba(212,168,83,0.4)" />
+              </svg>
+              <span style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.5, color: 'rgba(255,255,255,0.2)' }}>Ajouter</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Assiette mémorable — collapsed, cut off */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', background: 'rgba(255,255,255,0.03)', border: '1px dashed rgba(255,255,255,0.09)', borderRadius: 14, opacity: 0.8 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" strokeLinecap="round" /></svg>
+          <span style={{ flex: 1, fontSize: 13, color: 'rgba(255,255,255,0.25)', fontFamily: CG, fontStyle: 'italic' }}>+ Ajouter l'assiette mémorable</span>
+        </div>
+      </div>
+    </div>
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 04e — Archivage · Vue basse (scroll — CTA)
+// ══════════════════════════════════════════════════════════════════
+const ArchivageBottom = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, background: 'rgba(12,9,6,0.5)' }} />
+    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '91%', background: '#110C07', borderRadius: '30px 30px 0 0', border: `1px solid rgba(212,168,83,0.18)`, borderBottom: 'none', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 13, flexShrink: 0 }}>
+        <div style={{ width: 36, height: 4, borderRadius: 99, background: 'rgba(255,255,255,0.12)' }} />
+      </div>
+      <div style={{ height: 1, background: 'linear-gradient(to right, transparent, rgba(212,168,83,0.38), transparent)', flexShrink: 0 }} />
+
+      <div style={{ flex: 1, padding: '20px 28px 28px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {/* Cuisine row — partially scrolled in */}
+        <div>
+          <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 7 }}>Cuisine</div>
+          <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 15, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.2)', fontFamily: DS, fontStyle: 'italic' }}>Quelle spécialité ?</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" /></svg>
+          </div>
+        </div>
+
+        {/* Votre Verdict */}
+        <div>
+          <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 7 }}>Votre Verdict</div>
+          <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 15, padding: '16px 0', display: 'flex', justifyContent: 'center', gap: 14 }}>
+            {[1, 2, 3, 4, 5].map((i) =>
+          <svg key={i} width="30" height="30" viewBox="0 0 24 24">
+                <polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.2" />
+              </svg>
+          )}
+          </div>
+        </div>
+
+        {/* Photos */}
+        <div>
+          <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 10 }}>Photos</div>
+          <div style={{ width: 88, height: 88, borderRadius: 18, border: '1.5px dashed rgba(255,255,255,0.14)', background: 'rgba(255,255,255,0.025)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="rgba(255,255,255,0.25)" strokeWidth="1.4" /><path d="M12 8v8M8 12h8" stroke="rgba(255,255,255,0.25)" strokeWidth="1.6" strokeLinecap="round" /><circle cx="17" cy="7" r="1.5" fill="rgba(212,168,83,0.4)" /></svg>
+            <span style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.5, color: 'rgba(255,255,255,0.2)' }}>Ajouter</span>
+          </div>
+        </div>
+
+        {/* Assiette mémorable */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', background: 'rgba(255,255,255,0.03)', border: '1px dashed rgba(255,255,255,0.09)', borderRadius: 14 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" strokeLinecap="round" /></svg>
+          <span style={{ flex: 1, fontSize: 13, color: 'rgba(255,255,255,0.25)', fontFamily: CG, fontStyle: 'italic' }}>+ Ajouter l'assiette mémorable</span>
+        </div>
+
+        {/* Note sur l'expérience */}
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 8 }}>Note sur l'expérience</div>
+          <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 15, padding: '14px 18px', minHeight: 88 }}>
+            <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.18)', fontFamily: CG, fontStyle: 'italic' }}>Le service, l'ambiance, les détails...</span>
+          </div>
+        </div>
+
+        {/* CTA inactive */}
+        <div style={{ padding: '17px 0', borderRadius: 18, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontSize: 10, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, color: 'rgba(255,255,255,0.2)' }}>Sceller dans le carnet</span>
+        </div>
+      </div>
+    </div>
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 06b — Collection detail · Ranking compact rows (réel)
+// ══════════════════════════════════════════════════════════════════
+const CollectionCompact = () =>
+<Phone>
+    <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', paddingBottom: 140 }}>
+      {/* App header */}
+      <div style={{ padding: '64px 24px 0' }}>
+        <div style={{ fontFamily: CG, fontSize: 28, fontStyle: 'italic', fontWeight: 700, color: 'white' }}>Le Carnet</div>
+        <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 3, color: 'rgba(255,255,255,0.25)', marginBottom: 24 }}>Archivage culinaire</div>
+
+        {/* Collection nav row */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
+          <div style={{ width: 34, height: 34, borderRadius: 99, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="rgba(255,255,255,0.7)" strokeWidth="2.5" strokeLinecap="round" /></svg>
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: CG, fontSize: 30, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '32px' }}>Gastronomique</div>
+            <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(255,255,255,0.25)', marginTop: 2 }}>2 lieux</div>
+          </div>
+          <div style={{ padding: '8px 16px', borderRadius: 99, border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.05)' }}>
+            <span style={{ fontSize: 9, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(255,255,255,0.45)' }}>Classer</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Ranking rows */}
+      <div style={{ padding: '20px 20px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {[
+      { rank: 1, name: 'Plénitude', addr: '8 Quai du Louvre, 75001 Paris', img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=800', stars: 5 },
+      { rank: 2, name: 'Septime', addr: '80 Rue de Charonne, 75011 Paris', img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=800', stars: 5 }].
+      map((r) =>
+      <div key={r.rank} style={{ height: 88, borderRadius: 20, overflow: 'hidden', position: 'relative', border: `1px solid ${r.rank === 1 ? 'rgba(212,168,83,0.3)' : 'rgba(255,255,255,0.08)'}` }}>
+            <img src={r.img} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: r.rank === 1 ? 0.65 : 0.5 }} alt="" />
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(12,9,6,0.82) 0%, rgba(12,9,6,0.3) 100%)' }} />
+            <div style={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: '0 20px' }}>
+              <span style={{ fontFamily: CG, fontSize: 48, fontStyle: 'italic', fontWeight: 700, color: r.rank === 1 ? G : 'rgba(255,255,255,0.35)', lineHeight: 1, flexShrink: 0 }}>{r.rank}</span>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontFamily: CG, fontSize: 20, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '22px' }}>{r.name}</div>
+                <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(255,255,255,0.3)', marginTop: 4 }}>{r.addr}</div>
+              </div>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" /></svg>
+            </div>
+          </div>
+      )}
+      </div>
+    </div>
+
+    {/* FAB */}
+    <div style={{ position: 'absolute', bottom: 104, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 8, padding: '14px 22px', borderRadius: 999, background: `linear-gradient(135deg, #DFB96A, #B8873A)`, boxShadow: `0 6px 24px rgba(212,168,83,0.4)`, whiteSpace: 'nowrap' }}>
+      <svg width="12" height="12" viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.8 5.8,21 7,14.1 2,9.3 8.9,8.3" fill="#1A0E00" /></svg>
+      <span style={{ fontSize: 10, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1.5, color: '#1A0E00' }}>Un autre Gastronomique</span>
+    </div>
+    <Nav active="rankings" />
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 08 — Explorer · Modale Nouvelle Découverte
+// ══════════════════════════════════════════════════════════════════
+const ExplorerModal = () =>
+<Phone>
+    {/* Background — À Découvrir view dimmed */}
+    <div style={{ position: 'absolute', inset: 0, padding: '64px 24px 0' }}>
+      <div style={{ fontFamily: CG, fontSize: 28, fontStyle: 'italic', fontWeight: 700, color: 'rgba(255,255,255,0.25)' }}>Le Carnet</div>
+      <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 3, color: 'rgba(255,255,255,0.12)', marginBottom: 20 }}>Archivage culinaire</div>
+      <div style={{ fontFamily: CG, fontSize: 44, fontStyle: 'italic', fontWeight: 700, color: 'rgba(255,255,255,0.12)', lineHeight: '48px' }}>À Découvrir</div>
+    </div>
+    <div style={{ position: 'absolute', inset: 0, background: 'rgba(12,9,6,0.72)' }} />
+
+    {/* Sheet */}
+    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '82%', background: '#110C07', borderRadius: '30px 30px 0 0', border: `1px solid rgba(212,168,83,0.18)`, borderBottom: 'none', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 13, flexShrink: 0 }}>
+        <div style={{ width: 36, height: 4, borderRadius: 99, background: 'rgba(255,255,255,0.12)' }} />
+      </div>
+      <div style={{ height: 1, background: 'linear-gradient(to right, transparent, rgba(212,168,83,0.38), transparent)', flexShrink: 0 }} />
+
+      {/* Header */}
+      <div style={{ padding: '16px 28px 0', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexShrink: 0 }}>
+        <div>
+          <div style={{ fontFamily: CG, fontSize: 40, fontStyle: 'italic', fontWeight: 700, color: 'white', lineHeight: '44px' }}>Explorer</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke={G} strokeWidth="1.5" /><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z" fill={G} /></svg>
+            <span style={{ fontSize: 8, textTransform: 'uppercase', letterSpacing: 2.5, color: G, fontWeight: 700, fontFamily: DS }}>NOUVELLE PEPITE</span>
+          </div>
+        </div>
+        <div style={{ width: 38, height: 38, borderRadius: 99, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
+          <span style={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }}>✕</span>
+        </div>
+      </div>
+
+      {/* Fields */}
+      <div style={{ flex: 1, padding: '18px 28px 28px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {[
+      { label: 'Établissement', ph: 'Le nom du lieu...' },
+      { label: 'Cuisine', ph: 'Quelle spécialité ?', picker: true },
+      { label: 'Quartier · Adresse', ph: 'Où se cache-t-il ?' },
+      { label: 'Source', ph: 'Instagram · presse · ami...' }].
+      map((f, i) =>
+      <div key={i}>
+            <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.5)', marginBottom: 7 }}>{f.label}</div>
+            <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 15, padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.2)', fontFamily: DS, fontStyle: 'italic' }}>{f.ph}</span>
+              {f.picker && <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(255,255,255,0.2)" strokeWidth="2" strokeLinecap="round" /></svg>}
+            </div>
+          </div>
+      )}
+
+        {/* CTA */}
+        <div style={{ marginTop: 'auto', padding: '17px 0', borderRadius: 18, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ fontSize: 10, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 3, color: 'rgba(255,255,255,0.2)' }}>Ajouter à mes envies</span>
+        </div>
+      </div>
+    </div>
+  </Phone>;
+
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN 09 — Gérer les Collections (plein écran)
+// ══════════════════════════════════════════════════════════════════
+const GestionCollections = () => {
+  const COLS = [
+  { name: 'Gastronomique', img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=200' },
+  { name: 'Italien', img: 'https://images.unsplash.com/photo-1498579127080-c8946683e354?auto=format&fit=crop&q=80&w=200' },
+  { name: 'Japonais', img: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&q=80&w=200' },
+  { name: 'Bistronomie', img: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=200' },
+  { name: 'Antillais', img: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&q=80&w=200' }];
+
+  return (
+    <Phone>
+      <div style={{ position: 'absolute', inset: 0, overflowY: 'auto' }}>
+        {/* Header */}
+        <div style={{ padding: '58px 28px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          <div style={{ fontFamily: CG, fontSize: 28, fontStyle: 'italic', fontWeight: 700, color: 'white' }}>Gérer les Collections</div>
+          <div style={{ width: 38, height: 38, borderRadius: 99, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ fontSize: 16, color: 'rgba(255,255,255,0.6)' }}>✕</span>
+          </div>
+        </div>
+
+        {/* Add new collection */}
+        <div style={{ padding: '20px 28px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          <div style={{ fontSize: 8, fontFamily: DS, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: 'rgba(212,168,83,0.45)', marginBottom: 12 }}>Nouvelle collection</div>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            {/* Image picker slot */}
+            <div style={{ width: 46, height: 46, borderRadius: 14, border: '1.5px dashed rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.03)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="rgba(255,255,255,0.2)" strokeWidth="1.4" /><path d="M12 8v8M8 12h8" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" strokeLinecap="round" /></svg>
+            </div>
+            <div style={{ flex: 1, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, padding: '13px 16px' }}>
+              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.2)', fontFamily: DS, fontStyle: 'italic' }}>Ex: Thaïlandais, Ramen...</span>
+            </div>
+            <div style={{ width: 46, height: 46, borderRadius: 14, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="rgba(255,255,255,0.3)" strokeWidth="2" strokeLinecap="round" /></svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Collections list */}
+        <div style={{ padding: '20px 28px 60px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {COLS.map((c, i) =>
+          <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <div style={{ width: 46, height: 46, borderRadius: 14, overflow: 'hidden', flexShrink: 0 }}>
+                  <img src={c.img} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
+                </div>
+                <span style={{ fontFamily: CG, fontSize: 18, fontStyle: 'italic', fontWeight: 700, color: 'white' }}>{c.name}</span>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="rgba(239,68,68,0.5)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </div>
+          )}
+        </div>
+      </div>
+    </Phone>);
+
+};
+
+// ══════════════════════════════════════════════════════════════════
+// STORYBOARD CANVAS
+// ══════════════════════════════════════════════════════════════════
+function App() {
+  const { DesignCanvas, DCSection, DCArtboard } = window;
+
+  const screens = [
+  { label: '01 — Carnet (rempli)', id: 'home-filled', component: <HomeScreen /> },
+  { label: '02 — Carnet (vide)', id: 'home-empty', component: <HomeEmpty /> }];
+
+  const modalScreens = [
+  { label: '03 — Détail restaurant', id: 'detail', component: <DetailScreen /> },
+  { label: '04 — Ajouter une pépite', id: 'add', component: <AddModal /> }];
+
+  const collectionScreens = [
+  { label: '05 — Collections', id: 'collections', component: <CollectionsScreen /> },
+  { label: '06 — Classement par type', id: 'col-detail', component: <CollectionDetail /> }];
+
+  const discScreens = [
+  { label: '07 — Mes Envies', id: 'discovery', component: <DiscoveryScreen /> }];
+
+
+  return (
+    <DesignCanvas title="Mon Carnet — Storyboard Redesign" defaultZoom={0.55}>
+      <DCSection id="s1" title="Carnet · Vue principale">
+        {screens.map((s) =>
+        <DCArtboard key={s.id} id={s.id} label={s.label} width={430} height={920}>
+            <div style={{ width: 430, height: 920, background: '#0C0906', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+              {/* Subtle grain texture */}
+              <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.04, pointerEvents: 'none' }}>
+                <filter id={`grain-${s.id}`}><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter>
+                <rect width="100%" height="100%" filter={`url(#grain-${s.id})`} />
+              </svg>
+              {s.component}
+            </div>
+          </DCArtboard>
+        )}
+      </DCSection>
+
+      <DCSection id="s2" title="Modales · Archivage — Nouvelle Pépite">
+        {[
+        { label: '03 — Détail restaurant', id: 'detail', component: <DetailScreen /> },
+        { label: '04a — Archivage · Haut du formulaire', id: 'arch-top', component: <ArchivageTop /> },
+        { label: '04b — Archivage · Bas + CTA (scroll)', id: 'arch-bot', component: <ArchivageBottom /> },
+        { label: '04c — Archivage · Assiette mémorable', id: 'add-b', component: <AddModalMenu /> },
+        { label: '04d — Archivage · Photos ✦ Feature', id: 'add-c', component: <AddModalPhotos /> }].
+        map((s) =>
+        <DCArtboard key={s.id} id={s.id} label={s.label} width={430} height={920}>
+            <div style={{ width: 430, height: 920, background: '#0C0906', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {s.component}
+            </div>
+          </DCArtboard>
+        )}
+      </DCSection>
+
+      <DCSection id="s3" title="Collections · Classements par cuisine">
+        {[
+        { label: '05 — Collections · Grille des cuisines', id: 'collections', component: <CollectionsScreen /> },
+        { label: '06a — Collection · Vue podium (champion)', id: 'col-detail', component: <CollectionDetail /> },
+        { label: '06b — Collection · Ranking compact (réel)', id: 'col-compact', component: <CollectionCompact /> }].
+        map((s) =>
+        <DCArtboard key={s.id} id={s.id} label={s.label} width={430} height={920}>
+            <div style={{ width: 430, height: 920, background: '#0C0906', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {s.component}
+            </div>
+          </DCArtboard>
+        )}
+      </DCSection>
+
+      <DCSection id="s4" title="Envies · Découvertes à tester">
+        {[
+        { label: '07 — Mes Envies · Liste', id: 'discovery', component: <DiscoveryScreen /> },
+        { label: '08 — Explorer · Modale nouvelle découverte', id: 'explorer-modal', component: <ExplorerModal /> }].
+        map((s) =>
+        <DCArtboard key={s.id} id={s.id} label={s.label} width={430} height={920}>
+            <div style={{ width: 430, height: 920, background: '#0C0906', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {s.component}
+            </div>
+          </DCArtboard>
+        )}
+      </DCSection>
+
+      <DCSection id="s5" title="Gestion · Collections & Paramètres">
+        <DCArtboard id="gestion" label="09 — Gérer les Collections" width={430} height={920}>
+          <div style={{ width: 430, height: 920, background: '#0C0906', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <GestionCollections />
+          </div>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>);
+
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,18 +1,23 @@
 {
   "expo": {
-    "name": "_expo_temp",
-    "slug": "_expo_temp",
+    "name": "Pépite",
+    "slug": "pepite",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0A0A",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0A0A0A"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pepite.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Pépite utilise ta galerie pour ajouter des photos à tes visites."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,10 +25,21 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.pepite.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f742ca72-1b6a-4238-b95b-5793dbabd5b2"
+      }
+    },
+    "owner": "ludob"
   }
 }
